@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pruebas Psicológicas</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            background: #3d4f2a; color: #fff; padding: 26px 20px; text-align: center;
+            border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.75rem; font-weight: bold; letter-spacing: 0.5px; margin: 0; }
+        .header-sub { font-size: 0.96rem; opacity: 0.9; margin-top: 6px; }
+        .container {
+            max-width: 1000px; margin: 28px auto; padding: 0 20px 40px 20px;
+        }
+        .cat-title {
+            color: #3d4f2a; font-size: 1.15rem; font-weight: bold;
+            border-left: 5px solid #3d4f2a; padding-left: 10px;
+            margin: 26px 0 14px 0;
+        }
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: #fff; border: 1px solid #d5e0cf; border-radius: 10px;
+            padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(61, 79, 42, 0.14);
+        }
+        .card-badge {
+            display: inline-block; font-size: 0.76rem; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            background: #eaf3e2; color: #3d4f2a; padding: 3px 8px;
+            border-radius: 4px; margin-bottom: 10px; align-self: flex-start;
+        }
+        .card h3 { margin: 0 0 8px 0; color: #2b381d; font-size: 1.15rem; }
+        .card p { margin: 0 0 18px 0; color: #555; font-size: 0.9rem; line-height: 1.45; }
+        .btn-open {
+            display: block; text-align: center; text-decoration: none;
+            background-color: #3d4f2a; color: #fff; padding: 10px 16px;
+            border-radius: 6px; font-weight: 600; font-size: 0.95rem;
+            transition: background-color 0.2s;
+        }
+        .btn-open:hover { background-color: #2b381d; }
+        footer {
+            text-align: center; font-size: 0.85rem; color: #666;
+            margin-top: 40px; padding-top: 16px; border-top: 1px solid #d5e0cf;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <h1 class="header-title">SISTEMA DE CORRECCIÓN DE PRUEBAS PSICOLÓGICAS</h1>
+        <div class="header-sub">Seleccione el instrumento que desea aplicar o corregir</div>
+    </div>
+
+    <div class="container">
+        <div class="cat-title">Pruebas Psicométricas y Tamizaje</div>
+        <div class="cards-grid">
+            <div class="card">
+                <div>
+                    <span class="card-badge">Ansiedad</span>
+                    <h3>STAI (Ansiedad Estado-Rasgo)</h3>
+                    <p>Cuestionario de 40 ítems con inversión automática, baremos por edad/sexo (centiles y decatipos) y gráfico de resultados.</p>
+                </div>
+                <a class="btn-open" href="STAI_Corrector.html">Abrir STAI &rarr;</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="card-badge">Tamizaje</span>
+                    <h3>SRQ-28 (Cuestionario de Síntomas)</h3>
+                    <p>Evaluación de rasgos depresivos/ansiosos, psicóticos, indicador convulsivo y riesgo de alcohol con interpretación lista para copiar.</p>
+                </div>
+                <a class="btn-open" href="SRQ_Corrector.html">Abrir SRQ-28 &rarr;</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="card-badge">Tamizaje</span>
+                    <h3>AUDIT (Consumo de Alcohol)</h3>
+                    <p>Test de 10 ítems con reglas de salto automáticas, clasificación de nivel de riesgo y recomendación clínica.</p>
+                </div>
+                <a class="btn-open" href="AUDIT_Corrector.html">Abrir AUDIT &rarr;</a>
+            </div>
+        </div>
+
+        <div class="cat-title">Pruebas Proyectivas</div>
+        <div class="cards-grid">
+            <div class="card">
+                <div>
+                    <span class="card-badge">Proyectiva</span>
+                    <h3>Test de la Familia (Louis Corman)</h3>
+                    <p>Indicadores gráficos, estructurales, rivalidad fraterna/edípica, cuestionario del dibujo y síntesis psicológica integrada.</p>
+                </div>
+                <a class="btn-open" href="Test_Familia_Corrector.html">Abrir Test de la Familia &rarr;</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="card-badge">Proyectiva</span>
+                    <h3>Figura Humana (Karen Machover)</h3>
+                    <p>Indicadores de integración/desintegración, las 7 subdivisiones de la figura, análisis de historia y síntesis automática.</p>
+                </div>
+                <a class="btn-open" href="Machover_Corrector.html">Abrir Machover &rarr;</a>
+            </div>
+        </div>
+
+        <footer>
+            Uso exclusivo para evaluación psicológica. Los datos ingresados se procesan localmente en el navegador.
+        </footer>
+    </div>
+</body>
+</html>
