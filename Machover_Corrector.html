@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector Test de la Figura Humana (Karen Machover)</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            background: #3d4f2a; color: #fff; padding: 18px 20px; border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.55rem; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .header-sub { font-size: 0.92rem; opacity: 0.9; margin-top: 4px; text-align: center; }
+        .container {
+            max-width: 1050px; margin: 20px auto; background: #fff; padding: 24px;
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .datos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px; background: #f6fbf3; border: 1px solid #b6d7a8;
+            padding: 16px; border-radius: 8px; margin-bottom: 20px;
+        }
+        .form-section { display: flex; flex-direction: column; }
+        .form-label { font-weight: 600; margin-bottom: 5px; color: #3d4f2a; font-size: 0.9rem; }
+        .form-input, textarea {
+            padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.94rem; width: 100%;
+        }
+        textarea { resize: vertical; min-height: 65px; }
+        details.bloque {
+            border: 1px solid #d5e0cf; border-radius: 8px; margin-bottom: 14px;
+            background: #fff; overflow: hidden;
+        }
+        details.bloque summary {
+            background: #eaf3e2; color: #2b381d; padding: 11px 16px; font-size: 1.05rem;
+            font-weight: bold; cursor: pointer; list-style: none; display: flex;
+            justify-content: space-between; align-items: center; border-left: 5px solid #3d4f2a;
+        }
+        details.bloque summary::after { content: "▼"; font-size: 0.8rem; transition: transform 0.2s; }
+        details.bloque[open] summary::after { transform: rotate(180deg); }
+        .bloque-body { padding: 14px 16px; }
+        .indicador {
+            border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 12px;
+        }
+        .indicador:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .indicador-titulo { font-weight: 700; color: #3d4f2a; margin-bottom: 7px; font-size: 0.95rem; }
+        .opciones { display: flex; flex-wrap: wrap; gap: 7px; }
+        .option-btn {
+            display: inline-block; padding: 5px 11px; border: 1px solid #ccc; border-radius: 5px;
+            cursor: pointer; background: #fafafa; font-size: 0.86rem; transition: 0.15s;
+        }
+        .option-btn input { display: none; }
+        .option-btn.selected { background-color: #3d4f2a; color: #fff; border-color: #3d4f2a; font-weight: bold; }
+        .option-btn.selected-alert { background-color: #b30000; color: #fff; border-color: #b30000; font-weight: bold; }
+        .significado {
+            margin-top: 7px; font-size: 0.86rem; color: #444; background: #f4f7f2;
+            padding: 6px 10px; border-radius: 4px; border-left: 3px solid #7a9461; display: none;
+            line-height: 1.4;
+        }
+        .checklist-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px;
+        }
+        .check-item {
+            display: flex; align-items: flex-start; gap: 8px; font-size: 0.88rem;
+            padding: 6px 8px; border: 1px solid #e6ece3; border-radius: 5px; cursor: pointer;
+            background: #fcfdfc;
+        }
+        .check-item input { margin-top: 3px; accent-color: #3d4f2a; }
+        .check-item.alert-item input { accent-color: #b30000; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+        .btn {
+            background-color: #3d4f2a; color: #fff; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background-color: #b30000; }
+        .btn-print { background-color: #2c5f8a; }
+        .btn-copy { background-color: #218838; }
+        .result-box {
+            margin-top: 28px; padding: 22px; border: 2px solid #3d4f2a;
+            border-radius: 10px; background: #fff;
+        }
+        .resumen-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+        .resumen-table th, .resumen-table td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; vertical-align: top; }
+        .resumen-table th { background: #eaf3e2; color: #3d4f2a; }
+        .status-bar {
+            display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0;
+        }
+        .status-card {
+            flex: 1; min-width: 240px; padding: 10px 14px; border-radius: 6px;
+            border: 1px solid #ccc; background: #f9faf8; font-size: 0.92rem;
+        }
+        .badge-ok { color: #228B22; font-weight: bold; }
+        .badge-alert { color: #b30000; font-weight: bold; }
+        .redaccion-box {
+            background: #f6fbf3; border-left: 4px solid #3d4f2a; padding: 14px 16px;
+            border-radius: 6px; margin-top: 16px; line-height: 1.55; font-size: 0.95rem;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .container { box-shadow: none; margin: 0; padding: 10px; max-width: 100%; }
+            .result-box { border: 2px solid #3d4f2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar no-print">
+        <div class="header-title">TEST DE LA FIGURA HUMANA (KAREN MACHOVER)</div>
+        <div class="header-sub">Sistematización de Indicadores de Integración, 7 Subdivisiones e Historia</div>
+    </div>
+
+    <div class="container">
+        <form id="machoverForm" class="no-print">
+            <div class="datos-grid">
+                <div class="form-section">
+                    <label class="form-label" for="nombre">Apellidos y Nombres</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Ej. Pérez Gómez, Juan">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="edad">Edad</label>
+                    <input class="form-input" type="number" id="edad" min="12" max="99" placeholder="Ej. 20">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="sexo">Sexo del evaluado</label>
+                    <select class="form-input" id="sexo">
+                        <option value="">Seleccione...</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
+                    </select>
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-input" type="date" id="fecha">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="tiempo">Tiempo de realización</label>
+                    <input class="form-input" type="text" id="tiempo" placeholder="Ej. 10 min">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="orden">Orden de dibujo / Borrados</label>
+                    <input class="form-input" type="text" id="orden" placeholder="Ej. Cabeza, tronco, brazos...">
+                </div>
+            </div>
+
+            <!-- INTEGRACIÓN Y DESINTEGRACIÓN -->
+            <details class="bloque">
+                <summary>0. Indicadores de Integración y Desintegración del Dibujo (Opcional)</summary>
+                <div class="bloque-body">
+                    <div class="indicador">
+                        <div class="indicador-titulo">Indicadores de Integración (marque los presentes — 20 ítems)</div>
+                        <div class="checklist-grid" id="listaIntegracion"></div>
+                    </div>
+                    <div class="indicador">
+                        <div class="indicador-titulo" style="color:#b30000;">Indicadores de Desintegración (≥ 50% / 5 o más indica desintegración — 9 ítems)</div>
+                        <div class="checklist-grid" id="listaDesintegracion"></div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- CONTENEDOR DINÁMICO DE LAS 7 SUBDIVISIONES -->
+            <div id="subdivisionesContainer"></div>
+
+            <!-- HISTORIA -->
+            <details class="bloque">
+                <summary>VIII. Técnica de "Inventar una Historia" (Opcional)</summary>
+                <div class="bloque-body">
+                    <div class="datos-grid" style="margin-bottom:10px;background:#fcfdfc;border-color:#e0e6dd;">
+                        <div class="form-section">
+                            <label class="form-label" for="histTema">Tema predominante</label>
+                            <select class="form-input" id="histTema">
+                                <option value="">Ninguno / No aplica</option>
+                                <option>Familiar</option>
+                                <option>Matrimonial</option>
+                                <option>Sexual</option>
+                                <option>Amoroso</option>
+                                <option>Profesional / Laboral</option>
+                                <option>Escolar / Vocacional</option>
+                                <option>Económico</option>
+                                <option>Moral / Religioso</option>
+                                <option>Mixto</option>
+                            </select>
+                        </div>
+                        <div class="form-section">
+                            <label class="form-label" for="histDesenlace">Desenlace</label>
+                            <select class="form-input" id="histDesenlace">
+                                <option value="">Seleccione...</option>
+                                <option value="Feliz / Positivo (mejor pronóstico)">Feliz / Positivo</option>
+                                <option value="Neutro / Abierto">Neutro / Abierto</option>
+                                <option value="Triste / Desgraciado (pronóstico reservado)">Triste / Desgraciado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="indicador">
+                        <div class="indicador-titulo">Matices afectivos predominantes (puede marcar varios)</div>
+                        <div class="opciones" id="histMatices"></div>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label" for="histTexto">Resumen de la historia / Observaciones clínicas</label>
+                        <textarea id="histTexto" placeholder="Anote el relato breve o notas relevantes sobre los personajes y el desenlace..."></textarea>
+                    </div>
+                </div>
+            </details>
+
+            <div class="btn-group">
+                <button type="button" class="btn" onclick="generarInforme()">Generar Interpretación</button>
+                <button type="button" class="btn btn-danger" onclick="limpiarTodo()">Limpiar Todo</button>
+            </div>
+        </form>
+
+        <div id="resultadoBox" class="result-box" style="display:none;">
+            <h2 style="text-align:center;color:#3d4f2a;margin-top:0;border-bottom:2px solid #3d4f2a;padding-bottom:8px;">
+                INFORME DE INTERPRETACIÓN — FIGURA HUMANA (MACHOVER)
+            </h2>
+            <div id="datosResumen" style="margin-bottom:12px;font-size:0.94rem;"></div>
+            <div id="bloqueIntegracion"></div>
+            <div id="tablaResultados"></div>
+            <div id="bloqueHistoria"></div>
+
+            <div class="redaccion-box">
+                <strong>Síntesis Psicológica Integrada (lista para copiar):</strong>
+                <p id="textoSintesis" style="margin:6px 0 0 0;"></p>
+            </div>
+
+            <div class="btn-group no-print" style="margin-top:20px;">
+                <button type="button" class="btn btn-copy" onclick="copiarSintesis()">📋 Copiar Síntesis</button>
+                <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        const INTEGRACION_ITEMS = [
+            "Tamaño de 6 a 7 pulgadas (femenina igual o algo más chica)",
+            "Colocación aproximada en la mitad de la hoja",
+            "Empieza con la cabeza y rasgos faciales",
+            "Tiempo de 10 a 12 minutos o menos",
+            "Espontaneidad, figuras flexibles no rígidas",
+            "Figuras proporcionadas entre sus partes",
+            "Apariencia estética, placentera al verse",
+            "Borrones mínimos",
+            "Calidad de líneas consistente y presión estable",
+            "Dibuja primero figura de su mismo sexo",
+            "El sexo de la figura es obvio",
+            "Edad de la figura aproximada a la del sujeto",
+            "Cinto en la figura masculina",
+            "Ropa formal",
+            "Ojos con pupilas y no oscuros",
+            "Ausencia de fosas nasales",
+            "Acepta la figura sin autocrítica",
+            "Acepta deficiencias con sentido del humor",
+            "No pone énfasis ni en oídos ni en pies",
+            "Dibuja la figura completa"
+        ];
+
+        const DESINTEGRACION_ITEMS = [
+            "Figura extraña, grotesca o rara",
+            "Incongruencia excesiva en el tratamiento de partes",
+            "Tratamiento extremadamente simbólico",
+            "Tratamiento demasiado simple",
+            "Dibujo de los órganos sexuales",
+            "Tensión extrema, sombreado excesivo y presión fuerte",
+            "Confusión del perfil con la vista externa",
+            "Transparencia",
+            "Tiende a dibujar primero a la persona del sexo opuesto"
+        ];
+
+        const MATICES = [
+            "Agresividad", "Temor", "Depresión", "Ansiedad", "Sentimientos de culpa",
+            "Sentimientos de inferioridad", "Inseguridad", "Dudas", "Frustración",
+            "Conflictos sexuales", "Afán de superioridad"
+        ];
+
+        const SUBDIVISIONES = [
+            {
+                titulo: "I. La Cabeza",
+                open: true,
+                grupos: [
+                    {
+                        id: "cabeza", nombre: "Cabeza",
+                        opts: [
+                            ["Grande", "Lucha por ser intelectual, actividad fantasiosa como fuente de satisfacción, egocentrismo por sentimientos de inseguridad o compensación sobre el aprovechamiento intelectual."],
+                            ["Chica", "Tendencia obsesivo-compulsiva, deseo de negar el control intelectual sobre los impulsos corporales o sensación de inadecuación intelectual."],
+                            ["Sobre detallada / Énfasis", "Fantasía activa y preocupación por el control mental."],
+                            ["Viendo para otro lado", "Señal de retraimiento, rechazo de la prueba o evitación de problemas ambientales."],
+                            ["De perfil", "Evasión, retraimiento o sentimientos de culpabilidad."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "II. Rasgos Sociales (Cara, Boca, Ojos, Cejas, Orejas, Pelo, Nariz)",
+                open: false,
+                grupos: [
+                    {
+                        id: "cara", nombre: "La Cara",
+                        opts: [
+                            ["Énfasis", "Preocupación en las relaciones sociales y apariencia externa, compensación de inseguridad y falta de asertividad."],
+                            ["Omisión", "Evasión de conflictos interpersonales, retraimiento social y timidez."],
+                            ["Oval", "Sensibilidad y sentido estético."],
+                            ["Cuadrada", "Búsqueda y lucha por el poder, rasgos firmes."],
+                            ["La dibuja al último", "Dificultades en las relaciones con otros."]
+                        ]
+                    },
+                    {
+                        id: "boca", nombre: "La Boca",
+                        opts: [
+                            ["Énfasis", "Dependencia oral, inmadurez o necesidad marcada de afecto/aprobación."],
+                            ["De Cupido", "Narcisismo, vanidad o erotismo adolescente."],
+                            ["Con dientes", "Agresión oral de naturaleza infantil, hostilidad verbal o sarcasmo."],
+                            ["Ancha", "Congenialidad forzada; fachada aceptable para ocultar sentimientos menos aceptables."],
+                            ["Rayón", "Hostilidad, enojo, actitud crítica o agresividad verbal."],
+                            ["Cóncava", "Dependencia oral, inmadurez psicosexual, demanda de atención y aprobación."],
+                            ["Cerrada rígidamente", "Rehúsa revelarse a sí mismo, rechazo de la necesidad de dependencia o supresión de hostilidad."],
+                            ["Muy pequeña", "Negación de necesidades dependientes o rigidez en personas independientes."]
+                        ]
+                    },
+                    {
+                        id: "ojos", nombre: "Los Ojos",
+                        opts: [
+                            ["Pequeños", "Deseo de cerrarse al mundo o auto-absorción."],
+                            ["Ojos que no ven (vacíos)", "Inmadurez emocional o tendencia a la dependencia."],
+                            ["Cerrados o tapados", "Hostilidad hacia otros, tendencia a evitar lo que molesta o rehusarse a ver el mundo externo."],
+                            ["Grandes y acentuados", "Curiosidad intelectual o tendencias exhibicionistas."],
+                            ["Como de Popeye", "Tendencia a excitarse o alterarse con facilidad."],
+                            ["Escrutadores", "Estado de sobresalto, vigilancia o sobre alerta."]
+                        ]
+                    },
+                    {
+                        id: "cejas", nombre: "Las Cejas",
+                        opts: [
+                            ["Delineadas", "Refinamiento, apego a estereotipos sociales o aspiraciones de glamour."],
+                            ["Alzada una ceja", "Actitud de cuestionamiento o desconfianza."],
+                            ["Gruesas", "Inhibición o rasgos impulsivos/primitivos."]
+                        ]
+                    },
+                    {
+                        id: "orejas", nombre: "Las Orejas",
+                        opts: [
+                            ["Énfasis", "Sensibilidad marcada a la crítica o al entorno, suspicacia."],
+                            ["Falta de énfasis / Omitidas", "Tendencia a rechazar o restar importancia a la opinión de los demás."]
+                        ]
+                    },
+                    {
+                        id: "pelo", nombre: "El Pelo",
+                        opts: [
+                            ["Muy sombreado", "Ansiedad sobre la sexualidad, el pensamiento o la fantasía; conflicto de virilidad."],
+                            ["Largo y sin sombrear", "Ambivalencia respecto a la sexualidad y la hostilidad."],
+                            ["Peinado alborotado / Glamour", "Vanidad o búsqueda de atención y exhibición."],
+                            ["Ordenado", "Control sexual o barreras frente a los impulsos."],
+                            ["Mucha atención", "Narcisismo y autocentramiento."],
+                            ["Sin sombrear", "Indicador asociado a estados depresivos."],
+                            ["Greñudo", "Impulsividad de naturaleza sexual."]
+                        ]
+                    },
+                    {
+                        id: "nariz", nombre: "La Nariz",
+                        opts: [
+                            ["Grande", "Agresión, búsqueda de ascendencia social y actividad social."],
+                            ["Sombreada", "Sentimientos de inadecuación o conflicto psicosexual."],
+                            ["Botón", "Dependencia o rasgos infantiles."],
+                            ["Triángulo", "Lucha por el poder."],
+                            ["Chata", "Lucha por el poder que ha sido reprimida o castigada."],
+                            ["Énfasis", "Preocupación psicosexual o inseguridad."],
+                            ["Puntiaguda", "Deseo de dominio con tendencias agresivas."],
+                            ["Gancho o aguileña", "Agresión primitiva, hostilidad o control excesivo del enojo."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "III. El Cuello",
+                open: false,
+                grupos: [
+                    {
+                        id: "cuello", nombre: "El Cuello",
+                        opts: [
+                            ["Largo", "Dificultad en la coordinación del control de impulsos, rasgo esquizoide o hostilidad."],
+                            ["Ancho", "Terquedad, rigidez o asimilación firme de los impulsos."],
+                            ["Unidimensional", "Falta de control sobre impulsos y deseos."],
+                            ["Omisión", "Fluidez libre de los instintos e impulsos básicos con controles inadecuados."],
+                            ["Énfasis (collar u otro)", "Énfasis en el control intelectual sobre los impulsos físicos."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "IV. Rasgos de Contacto (Brazos, Manos, Dedos, Piernas, Pies)",
+                open: false,
+                grupos: [
+                    {
+                        id: "brazos", nombre: "Los Brazos",
+                        opts: [
+                            ["Omitidos", "Sentimiento de culpabilidad, retraimiento activo, negación a involucrarse con el mundo externo u hostilidad."],
+                            ["Cortos", "Falta de ambición o sensación de debilidad."],
+                            ["Delgados", "Sensación de debilidad, inseguridad o percepción de falta de logro."],
+                            ["Como alas", "Contacto débil o distante con los demás."],
+                            ["Doblados", "Rechazo del entorno, sospecha, hostilidad o control rígido de impulsos agresivos."],
+                            ["Atrás, por la espalda", "Sentimiento de culpabilidad o necesidad de controlar la expresión de agresión."],
+                            ["Sombreados", "Tendencia al autocastigo."],
+                            ["Anchos o gruesos", "Lucha por la fuerza y énfasis en el poder físico."],
+                            ["Énfasis en bíceps", "Lucha por el poder físico."],
+                            ["Largos", "Ambición, lucha por el triunfo y demanda de amor o atención."],
+                            ["Excesivamente largos", "Ambición para compensar sentimientos de inseguridad."],
+                            ["Extendidos hacia el frente", "Búsqueda de afecto e interacción social."],
+                            ["Más anchos del codo a la mano", "Problemas de autocontrol, impulsividad, lucha por el poder y la autonomía."],
+                            ["Extendidos (abiertos)", "Necesidad de apoyo emocional, especialmente ante tensión."]
+                        ]
+                    },
+                    {
+                        id: "manos", nombre: "Las Manos",
+                        opts: [
+                            ["Grandes", "Lucha por la fuerza para compensar debilidad; intentos de ajuste social ante inseguridad o impulsividad."],
+                            ["Omitidas", "Sensación de inadecuación en el manejo del ambiente o culpabilidad respecto a la agresividad/sexualidad."],
+                            ["Dibujadas al último", "Resistencia a manejar el ambiente por inseguridad."],
+                            ["En bolsas o atrás", "Evasión, falta de deseo de enfrentar situaciones problemáticas."],
+                            ["Muy sombreadas", "Culpabilidad sobre una acción real o fantasiosa."],
+                            ["Cerca de los genitales", "Preocupación sexual o actitud defensiva."]
+                        ]
+                    },
+                    {
+                        id: "dedos", nombre: "Los Dedos de la Mano",
+                        opts: [
+                            ["Largos", "Hostilidad o agresión dirigida al exterior."],
+                            ["Cortados", "Esfuerzos por suprimir impulsos agresivos."],
+                            ["De pétalo", "Emotividad infantil o dificultad en el manejo fino del entorno."],
+                            ["Sombreados", "Culpabilidad vinculada a la hostilidad o la sexualidad."],
+                            ["Como palitos", "Agresión de tipo infantil."],
+                            ["Más de 5 dedos", "Persona adquisitiva y ambiciosa."],
+                            ["Detalle de coyunturas", "Intento de mantener un control rígido de los instintos u hostilidad."],
+                            ["Puños cerrados", "Rebeldía o tensión agresiva contenida."]
+                        ]
+                    },
+                    {
+                        id: "piernas", nombre: "Las Piernas",
+                        opts: [
+                            ["Ausencia", "Sentimientos de dependencia, falta de autonomía o constricción."],
+                            ["Largas", "Lucha por la autonomía o ambivalencia respecto a la independencia."],
+                            ["Cortas", "Sensación de inmovilidad o falta de autonomía."],
+                            ["Postura de desafío / abiertas", "Reto a la autoridad, negación de inseguridad o necesidad de estabilidad."],
+                            ["Cruzadas o demasiado juntas", "Rigidez o actitud defensiva."],
+                            ["Atrofiadas", "Sensación de debilidad, inseguridad o pérdida de autonomía."],
+                            ["Sombreadas", "Conflicto en la lucha por la autodeterminación o preocupación reprimida."],
+                            ["Dibujadas al principio", "Indicador asociado a desánimo, depresión o desilusión."]
+                        ]
+                    },
+                    {
+                        id: "pies", nombre: "Los Pies",
+                        opts: [
+                            ["Omitidos", "Falta de autonomía, sensación de falta de movilidad, desánimo o desilusión."],
+                            ["Pequeños", "Control rígido o posible dependencia de otros."],
+                            ["Grandes", "Necesidad elevada de seguridad, apoyo y base firme."],
+                            ["Muy largos", "Deseo de independencia y autoafirmación."],
+                            ["Puntiagudos", "Hostilidad reprimida."],
+                            ["De puntitas", "Necesidad de evadir un ambiente frustrante, contacto tenue con la realidad o ambición inusual."],
+                            ["En direcciones opuestas", "Ambivalencia respecto a la autonomía o la independencia."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "V. Rasgos Misceláneos del Cuerpo (Tronco, Senos, Hombros, Caderas, Cintura)",
+                open: false,
+                grupos: [
+                    {
+                        id: "tronco", nombre: "El Tronco",
+                        opts: [
+                            ["Omitido", "Rechazo de los impulsos físicos o alteración de la imagen corporal."],
+                            ["Largo y estrecho", "Características de retraimiento o tendencia esquizoide."],
+                            ["No se cierra", "Preocupación sexual o dificultad en límites corporales."],
+                            ["Muy pequeño", "Negación de deseos corporales, sensación de inferioridad o debilidad física."],
+                            ["Muy grande", "Instintos insatisfechos o lucha por el dominio físico."],
+                            ["Sombreado en sexo opuesto", "Hostilidad o tensión hacia el sexo opuesto."]
+                        ]
+                    },
+                    {
+                        id: "hombros", nombre: "Los Hombros",
+                        opts: [
+                            ["Grandes", "Sensación de fuerza o preocupación extrema por el poder."],
+                            ["Pequeños", "Sentimiento de inferioridad física con intereses compensatorios."],
+                            ["Cuadrados", "Actitud defensiva, rigidez y posible hostilidad."],
+                            ["Bien proporcionados y redondos", "Expresión de poder suave y bien balanceada."],
+                            ["Uno más alto que el otro", "Falta de balance emocional."],
+                            ["Borrados y reforzados", "Preocupación por el desarrollo corporal como expresión de poder."]
+                        ]
+                    },
+                    {
+                        id: "senos_caderas_cintura", nombre: "Senos, Caderas y Cintura",
+                        opts: [
+                            ["Énfasis en senos", "Fuerte identificación con imagen maternal o búsqueda de amor y aprobación."],
+                            ["Énfasis en caderas", "Conflicto o preocupación en torno a la identidad/sexualidad."],
+                            ["Énfasis en cintura", "Necesidad de dependencia, preocupación somática o inmadurez emocional."],
+                            ["Cintura con presión", "Conversión agresiva de conflictos corporales."],
+                            ["Botones hasta la cintura", "Dependencia afectiva y búsqueda de guía o aprobación."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "VI. La Ropa y Accesorios",
+                open: false,
+                grupos: [
+                    {
+                        id: "ropa", nombre: "Vestimenta y Accesorios",
+                        opts: [
+                            ["Mucha ropa", "Narcisismo social; utiliza la apariencia con propósitos sociales."],
+                            ["Poca ropa", "Egocentrismo, introversión o preferencia por la fantasía sobre la sociabilidad."],
+                            ["Joyas", "Búsqueda de glamour o atención externa."],
+                            ["Énfasis en botones", "Inmadurez, inseguridad o dependencia."],
+                            ["Énfasis en bolsas", "Dependencia, privación afectiva o inmadurez."],
+                            ["Corbata / Moño", "Preocupación por el control de impulsos o la identidad masculina."],
+                            ["Zapatos puntiagudos", "Agresión u hostilidad."],
+                            ["Zapatos sombreados / detallados", "Preocupación sexual u obsesiva."],
+                            ["Zapatos bien proporcionados", "Flexibilidad, buen balance del poder y facilidad de trato."],
+                            ["Descalzo", "Agresión o expresión instintiva poco reprimida."],
+                            ["Sombrero / Bigote / Barba", "Compensación, preocupación por la virilidad o deseo de ocultar impulsos."]
+                        ]
+                    }
+                ]
+            },
+            {
+                titulo: "VII. Aspectos Estructurales y Formales",
+                open: true,
+                grupos: [
+                    {
+                        id: "tema_fig", nombre: "Tema de la Figura",
+                        opts: [
+                            ["Vaquero", "Agresión en la fantasía dirigida hacia la expresión activa y física."],
+                            ["Mono de nieve", "Evasión de problemas corporales."],
+                            ["Payaso", "Auto-hostilidad o tendencia a restar seriedad a la evaluación."],
+                            ["Persona mayor (viejo)", "Lucha por la madurez y el control."],
+                            ["Persona más joven", "Uso de defensas infantiles o nostalgia de menores responsabilidades."],
+                            ["Figura de palo", "Evasión, rigidez, inseguridad o autoduda."],
+                            ["Figura corriendo", "Alto nivel de energía dirigido a escapar de situaciones desagradables."]
+                        ]
+                    },
+                    {
+                        id: "tamano", nombre: "Tamaño del Dibujo",
+                        opts: [
+                            ["Demasiado pequeño", "Inseguridad, sensación de inferioridad, inadecuación o preocupación para manejar situaciones problemáticas."],
+                            ["Muy grande", "Necesidad de probar valía personal, tendencia expansiva o compensación de sentimientos reprimidos."]
+                        ]
+                    },
+                    {
+                        id: "colocacion", nombre: "Colocación en la Hoja",
+                        opts: [
+                            ["Arriba de la mitad", "Metas elevadas o inalcanzables, tendencia a fantasear, sensación de falta de base firme."],
+                            ["Abajo de la mitad", "Actitud concreta y realista, necesidad de base firme; puede reflejar inseguridad o desánimo."],
+                            ["Lado izquierdo", "Dominio emocional, énfasis en el pasado, auto-orientación o impulsividad."],
+                            ["Lado derecho", "Control emocional, orientación hacia el ambiente y esfuerzos por triunfar."],
+                            ["Esquina superior izquierda", "Ansiedad, rechazo a experiencias nuevas y búsqueda de refugio en el pasado o la fantasía."]
+                        ]
+                    },
+                    {
+                        id: "lineas", nombre: "Calidad de las Líneas",
+                        opts: [
+                            ["Finas", "Falta de asertividad, timidez, ansiedad, inseguridad o retraimiento."],
+                            ["Gruesas", "Barrera física hacia el ambiente, distanciamiento."],
+                            ["Presión variable", "Inestabilidad emocional, impulsividad y fácil frustración."],
+                            ["Retalladas o fuertes", "Asertividad, dominio, lucha por el poder y el control; con sombreado indica ansiedad o tensión."],
+                            ["Sin interrumpir", "Determinación y firmeza."],
+                            ["Quebradas / disparejas", "Miedo, inseguridad o sensación de inadecuación."],
+                            ["Mala coordinación", "Tensión externa o ansiedad."],
+                            ["Esbozo", "Ansiedad, inseguridad o control motor poco firme."]
+                        ]
+                    },
+                    {
+                        id: "secuencia_sexo", nombre: "Secuencia del Sexo",
+                        opts: [
+                            ["Primero mismo sexo", "Identificación acorde al patrón esperado (87% de la población)."],
+                            ["Primero sexo opuesto", "Posible conflicto de identificación o fuerte dependencia hacia la figura parental del sexo opuesto."]
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Render Integración / Desintegración
+        const intDiv = document.getElementById('listaIntegracion');
+        INTEGRACION_ITEMS.forEach((txt, i) => {
+            intDiv.innerHTML += `<label class="check-item"><input type="checkbox" name="integracion" value="${i}">${i+1}. ${txt}</label>`;
+        });
+        const desDiv = document.getElementById('listaDesintegracion');
+        DESINTEGRACION_ITEMS.forEach((txt, i) => {
+            desDiv.innerHTML += `<label class="check-item alert-item"><input type="checkbox" name="desintegracion" value="${i}">${i+1}. ${txt}</label>`;
+        });
+
+        // Render Matices
+        const matDiv = document.getElementById('histMatices');
+        MATICES.forEach(m => {
+            matDiv.innerHTML += `<label class="option-btn"><input type="checkbox" name="matiz" value="${m}">${m}</label>`;
+        });
+
+        // Render 7 Subdivisiones
+        const subContainer = document.getElementById('subdivisionesContainer');
+        const MEANINGS_MAP = {};
+
+        SUBDIVISIONES.forEach(sub => {
+            const det = document.createElement('details');
+            det.className = 'bloque';
+            if (sub.open) det.open = true;
+            let bodyHtml = '';
+            sub.grupos.forEach(g => {
+                MEANINGS_MAP[g.id] = {};
+                bodyHtml += `<div class="indicador"><div class="indicador-titulo">${g.nombre}</div><div class="opciones">`;
+                g.opts.forEach(([label, desc], idx) => {
+                    const key = `opt_${idx}`;
+                    MEANINGS_MAP[g.id][key] = { label, desc };
+                    bodyHtml += `<label class="option-btn"><input type="checkbox" name="ind_${g.id}" value="${key}">${label}</label>`;
+                });
+                bodyHtml += `</div><div class="significado" id="sig_${g.id}"></div></div>`;
+            });
+            det.innerHTML = `<summary>${sub.titulo}</summary><div class="bloque-body">${bodyHtml}</div>`;
+            subContainer.appendChild(det);
+        });
+
+        // Visual feedback & live preview
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input[name^="ind_"]')) {
+                e.target.parentElement.classList.toggle('selected', e.target.checked);
+                const id = e.target.name.replace('ind_', '');
+                const checked = Array.from(document.querySelectorAll(`input[name="ind_${id}"]:checked`))
+                    .map(c => `• ${MEANINGS_MAP[id][c.value].label}: ${MEANINGS_MAP[id][c.value].desc}`);
+                const sig = document.getElementById('sig_' + id);
+                if (sig) {
+                    sig.innerHTML = checked.join('<br>');
+                    sig.style.display = checked.length ? 'block' : 'none';
+                }
+            }
+            if (e.target.matches('input[name="matiz"]')) {
+                e.target.parentElement.classList.toggle('selected', e.target.checked);
+            }
+        });
+
+        function generarInforme() {
+            const filas = [];
+            const sintesisPartes = [];
+
+            SUBDIVISIONES.forEach(sub => {
+                sub.grupos.forEach(g => {
+                    const sels = Array.from(document.querySelectorAll(`input[name="ind_${g.id}"]:checked`));
+                    if (sels.length > 0) {
+                        const obs = sels.map(s => MEANINGS_MAP[g.id][s.value].label).join(', ');
+                        const interps = sels.map(s => MEANINGS_MAP[g.id][s.value].desc).join(' ');
+                        filas.push(`<tr><td><b>${g.nombre}</b></td><td>${obs}</td><td>${interps}</td></tr>`);
+                        sintesisPartes.push(interps);
+                    }
+                });
+            });
+
+            const countInt = document.querySelectorAll('input[name="integracion"]:checked').length;
+            const countDes = document.querySelectorAll('input[name="desintegracion"]:checked').length;
+
+            if (filas.length === 0 && countInt === 0 && countDes === 0) {
+                alert("Selecciona al menos un indicador antes de generar la interpretación.");
+                return;
+            }
+
+            const nombre = document.getElementById('nombre').value.trim() || "No registrado";
+            const edad = document.getElementById('edad').value || "-";
+            const sexo = document.getElementById('sexo').value || "-";
+            const fecha = document.getElementById('fecha').value || "-";
+            const tiempo = document.getElementById('tiempo').value.trim() || "-";
+            const orden = document.getElementById('orden').value.trim();
+
+            document.getElementById('datosResumen').innerHTML = `
+                <b>Evaluado:</b> ${nombre} &nbsp;|&nbsp;
+                <b>Edad:</b> ${edad} &nbsp;|&nbsp;
+                <b>Sexo:</b> ${sexo} &nbsp;|&nbsp;
+                <b>Fecha:</b> ${fecha} &nbsp;|&nbsp;
+                <b>Tiempo:</b> ${tiempo}
+                ${orden ? `<br><b>Orden / Borrados:</b> ${orden}` : ''}
+            `;
+
+            // Bloque Integración / Desintegración
+            if (countInt > 0 || countDes > 0) {
+                const desEstado = countDes >= 5
+                    ? `<span class="badge-alert">DIBUJO DESINTEGRADO (${countDes}/9 — ≥ 50%)</span>`
+                    : `<span class="badge-ok">Sin criterio de desintegración (${countDes}/9)</span>`;
+                document.getElementById('bloqueIntegracion').innerHTML = `
+                    <div class="status-bar">
+                        <div class="status-card"><b>Indicadores de Integración:</b> ${countInt} / 20</div>
+                        <div class="status-card"><b>Indicadores de Desintegración:</b> ${desEstado}</div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('bloqueIntegracion').innerHTML = '';
+            }
+
+            // Tabla de indicadores
+            document.getElementById('tablaResultados').innerHTML = filas.length > 0 ? `
+                <table class="resumen-table">
+                    <thead><tr><th style="width:20%;">Área / Parte</th><th style="width:24%;">Indicador Observado</th><th>Hipótesis Interpretativa</th></tr></thead>
+                    <tbody>${filas.join('')}</tbody>
+                </table>
+            ` : '';
+
+            // Historia
+            const tema = document.getElementById('histTema').value;
+            const desenlace = document.getElementById('histDesenlace').value;
+            const matices = Array.from(document.querySelectorAll('input[name="matiz"]:checked')).map(m => m.value);
+            const histTxt = document.getElementById('histTexto').value.trim();
+
+            if (tema || desenlace || matices.length || histTxt) {
+                let hRows = [];
+                if (tema) hRows.push(`<tr><td style="width:25%;"><b>Tema predominante</b></td><td>${tema}</td></tr>`);
+                if (matices.length) hRows.push(`<tr><td><b>Matices afectivos</b></td><td>${matices.join(', ')}</td></tr>`);
+                if (desenlace) hRows.push(`<tr><td><b>Desenlace</b></td><td>${desenlace}</td></tr>`);
+                if (histTxt) hRows.push(`<tr><td><b>Relato / Notas</b></td><td>${histTxt}</td></tr>`);
+                document.getElementById('bloqueHistoria').innerHTML = `
+                    <h3 style="color:#3d4f2a;margin:14px 0 6px 0;font-size:1rem;">Análisis de la Historia</h3>
+                    <table class="resumen-table"><tbody>${hRows.join('')}</tbody></table>
+                `;
+            } else {
+                document.getElementById('bloqueHistoria').innerHTML = '';
+            }
+
+            document.getElementById('textoSintesis').textContent = sintesisPartes.length
+                ? sintesisPartes.join(' ')
+                : "Se registraron únicamente indicadores globales de integración/desintegración.";
+
+            document.getElementById('resultadoBox').style.display = 'block';
+            document.getElementById('resultadoBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarSintesis() {
+            const txt = document.getElementById('textoSintesis').textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                alert("✓ Síntesis copiada al portapapeles.");
+            });
+        }
+
+        function limpiarTodo() {
+            if (confirm("¿Deseas limpiar todo el formulario del Test de la Figura Humana?")) {
+                document.getElementById('machoverForm').reset();
+                document.getElementById('fecha').valueAsDate = new Date();
+                document.querySelectorAll('.option-btn').forEach(el => el.classList.remove('selected', 'selected-alert'));
+                document.querySelectorAll('.significado').forEach(el => { el.innerHTML = ''; el.style.display = 'none'; });
+                document.getElementById('resultadoBox').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
