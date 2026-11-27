@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector Test de la Familia (Louis Corman)</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            background: #3d4f2a; color: #fff; padding: 18px 20px; border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.55rem; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .header-sub { font-size: 0.92rem; opacity: 0.9; margin-top: 4px; text-align: center; }
+        .container {
+            max-width: 1020px; margin: 20px auto; background: #fff; padding: 24px;
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .datos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px; background: #f6fbf3; border: 1px solid #b6d7a8;
+            padding: 16px; border-radius: 8px; margin-bottom: 22px;
+        }
+        .form-section { display: flex; flex-direction: column; }
+        .form-label { font-weight: 600; margin-bottom: 5px; color: #3d4f2a; font-size: 0.92rem; }
+        .form-input, textarea {
+            padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; width: 100%;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        .section-title {
+            background: #eaf3e2; color: #3d4f2a; padding: 10px 14px; border-left: 5px solid #3d4f2a;
+            border-radius: 4px; font-size: 1.12rem; font-weight: bold; margin: 24px 0 12px 0;
+        }
+        .indicador {
+            border: 1px solid #e0e6dd; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px;
+            background: #fcfdfc;
+        }
+        .indicador-titulo { font-weight: bold; color: #2b381d; margin-bottom: 8px; font-size: 0.98rem; }
+        .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+        .option-btn {
+            display: inline-block; padding: 6px 12px; border: 1px solid #ccc; border-radius: 5px;
+            cursor: pointer; background: #fff; font-size: 0.88rem; transition: 0.15s;
+        }
+        .option-btn input { display: none; }
+        .option-btn.selected { background-color: #3d4f2a; color: #fff; border-color: #3d4f2a; font-weight: bold; }
+        .significado {
+            margin-top: 8px; font-size: 0.88rem; color: #444; background: #f4f7f2;
+            padding: 6px 10px; border-radius: 4px; border-left: 3px solid #7a9461; display: none;
+        }
+        .cuestionario-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px; margin-top: 10px;
+        }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+        .btn {
+            background-color: #3d4f2a; color: #fff; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background-color: #b30000; }
+        .btn-print { background-color: #2c5f8a; }
+        .btn-copy { background-color: #218838; }
+        .result-box {
+            margin-top: 28px; padding: 22px; border: 2px solid #3d4f2a;
+            border-radius: 10px; background: #fff;
+        }
+        .resumen-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.93rem; }
+        .resumen-table th, .resumen-table td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; vertical-align: top; }
+        .resumen-table th { background: #eaf3e2; color: #3d4f2a; }
+        .redaccion-box {
+            background: #f6fbf3; border-left: 4px solid #3d4f2a; padding: 14px 16px;
+            border-radius: 6px; margin-top: 16px; line-height: 1.55; font-size: 0.96rem;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .container { box-shadow: none; margin: 0; padding: 10px; max-width: 100%; }
+            .result-box { border: 2px solid #3d4f2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar no-print">
+        <div class="header-title">TEST DEL DIBUJO DE LA FAMILIA (LOUIS CORMAN)</div>
+        <div class="header-sub">Sistematización de Indicadores Gráficos, Estructurales y de Contenido</div>
+    </div>
+
+    <div class="container">
+        <form id="familiaForm" class="no-print">
+            <div class="datos-grid">
+                <div class="form-section">
+                    <label class="form-label" for="nombre">Apellidos y Nombres</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Ej. Pérez Gómez, Juan">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="edad">Edad</label>
+                    <input class="form-input" type="number" id="edad" min="4" max="99" placeholder="Ej. 10">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-input" type="date" id="fecha">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="tiempo">Tiempo de realización</label>
+                    <input class="form-input" type="text" id="tiempo" placeholder="Ej. 12 min">
+                </div>
+                <div class="form-section" style="grid-column: 1 / -1;">
+                    <label class="form-label" for="familiaReal">Composición de la familia real (y orden en que dibujó)</label>
+                    <input class="form-input" type="text" id="familiaReal" placeholder="Ej. Real: Papá, mamá y 2 hijos. Dibujó primero a mamá, luego a él, papá al final.">
+                </div>
+            </div>
+
+            <div class="section-title">I. INDICADORES GRÁFICOS Y ESTRUCTURALES</div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">1. Trazo</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="trazo" value="fuerte"> Fuerte / Hipertónico</label>
+                    <label class="option-btn"><input type="radio" name="trazo" value="debil"> Débil / Hipotónico</label>
+                    <label class="option-btn"><input type="radio" name="trazo" value="mixto"> Mixto</label>
+                    <label class="option-btn"><input type="radio" name="trazo" value="medio"> Medio (equilibrado)</label>
+                </div>
+                <div class="significado" id="sig_trazo"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">2a. Uso del espacio — Plano horizontal</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="espacio_h" value="superior"> Región superior</label>
+                    <label class="option-btn"><input type="radio" name="espacio_h" value="media"> Región media</label>
+                    <label class="option-btn"><input type="radio" name="espacio_h" value="inferior"> Región inferior</label>
+                </div>
+                <div class="significado" id="sig_espacio_h"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">2b. Uso del espacio — Plano vertical</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="espacio_v" value="izquierda"> Región izquierda</label>
+                    <label class="option-btn"><input type="radio" name="espacio_v" value="centro"> Centrado</label>
+                    <label class="option-btn"><input type="radio" name="espacio_v" value="derecha"> Región derecha</label>
+                </div>
+                <div class="significado" id="sig_espacio_v"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">3a. Expansión — Tamaño respecto a la hoja</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="tamano" value="pequeno"> Pequeño</label>
+                    <label class="option-btn"><input type="radio" name="tamano" value="adecuado"> Adecuado / Proporcionado</label>
+                    <label class="option-btn"><input type="radio" name="tamano" value="grande"> Grande</label>
+                </div>
+                <div class="significado" id="sig_tamano"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">3b. Expansión — Proporcionalidad entre figuras y jerarquías</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="proporcion" value="adecuada"> Adecuada según edades</label>
+                    <label class="option-btn"><input type="radio" name="proporcion" value="inadecuada"> Inadecuada / Alteración de jerarquías</label>
+                </div>
+                <div class="significado" id="sig_proporcion"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">3c. Direccionalidad del dibujo</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="direccion" value="izq_der"> De izquierda a derecha</label>
+                    <label class="option-btn"><input type="radio" name="direccion" value="der_izq"> De derecha a izquierda</label>
+                    <label class="option-btn"><input type="radio" name="direccion" value="aleatoria"> Aleatoria / Alternada</label>
+                </div>
+                <div class="significado" id="sig_direccion"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">4. Repetición (Estereotipia)</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="repeticion" value="presente"> Presente (trazos/figuras repetitivas)</label>
+                    <label class="option-btn"><input type="radio" name="repeticion" value="ausente"> Ausente (variedad en figuras)</label>
+                </div>
+                <div class="significado" id="sig_repeticion"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">5. Expresión (Tipo de líneas y postura)</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="expresion" value="curvas"> Predominio de líneas curvas (Sensorial)</label>
+                    <label class="option-btn"><input type="radio" name="expresion" value="rectas"> Predominio de líneas rectas y ángulos (Racional)</label>
+                    <label class="option-btn"><input type="radio" name="expresion" value="rigidos"> Personajes rígidos y separados</label>
+                </div>
+                <div class="significado" id="sig_expresion"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">6. Síntesis (Cierre de contornos)</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="radio" name="sintesis" value="presente"> Presente (contornos cerrados)</label>
+                    <label class="option-btn"><input type="radio" name="sintesis" value="ausente"> Ausente (contornos abiertos)</label>
+                </div>
+                <div class="significado" id="sig_sintesis"></div>
+            </div>
+
+            <div class="section-title">II. CONTENIDO, RIVALIDAD Y CONFLICTOS EMOCIONALES</div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">7. Indicadores de Rivalidad Fraterna y/o Edípica (puede marcar varios)</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="omision"> Omisión de algún miembro</label>
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="desvalorizacion"> Desvalorización (más pequeño / último / menos detalles)</label>
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="animales"> Sustitución o agresión mediante animales/objetos</label>
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="eliminacion_yo"> Eliminación de sí mismo</label>
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="regresion"> Reacción regresiva (identificación con bebé)</label>
+                    <label class="option-btn"><input type="checkbox" name="rivalidad" value="aislamiento"> Aislamiento / personajes distanciados o encerrados</label>
+                </div>
+                <div class="significado" id="sig_rivalidad"></div>
+            </div>
+
+            <div class="indicador">
+                <div class="indicador-titulo">8. Sombreado y Borraduras (puede marcar varios)</div>
+                <div class="opciones">
+                    <label class="option-btn"><input type="checkbox" name="conflicto" value="sombreado_sutil"> Sombreado sutil</label>
+                    <label class="option-btn"><input type="checkbox" name="conflicto" value="sombreado_fuerte"> Sombreado fuerte</label>
+                    <label class="option-btn"><input type="checkbox" name="conflicto" value="borraduras"> Borraduras reiteradas</label>
+                </div>
+                <div class="significado" id="sig_conflicto"></div>
+            </div>
+
+            <div class="section-title">III. CUESTIONARIO SOBRE EL DIBUJO (Opcional)</div>
+            <div class="cuestionario-grid">
+                <div class="form-section">
+                    <label class="form-label">¿Dónde están y qué hacen?</label>
+                    <input class="form-input" type="text" id="q_donde" placeholder="Ej. En casa, viendo televisión">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">¿Cuál es el más bueno y por qué?</label>
+                    <input class="form-input" type="text" id="q_bueno">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">¿Cuál es el menos bueno y por qué?</label>
+                    <input class="form-input" type="text" id="q_menos_bueno">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">¿Cuál es el más feliz / menos feliz?</label>
+                    <input class="form-input" type="text" id="q_feliz">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">¿A quién prefieres? / ¿Quién te gustaría ser?</label>
+                    <input class="form-input" type="text" id="q_prefiere">
+                </div>
+                <div class="form-section">
+                    <label class="form-label">Otros indicadores / Historia breve</label>
+                    <textarea id="q_historia" placeholder="Observaciones adicionales o relato del evaluado..."></textarea>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn" onclick="generarInforme()">Generar Interpretación</button>
+                <button type="button" class="btn btn-danger" onclick="limpiarTodo()">Limpiar Todo</button>
+            </div>
+        </form>
+
+        <div id="resultadoBox" class="result-box" style="display:none;">
+            <h2 style="text-align:center;color:#3d4f2a;margin-top:0;border-bottom:2px solid #3d4f2a;padding-bottom:8px;">
+                INFORME DE INTERPRETACIÓN — TEST DE LA FAMILIA
+            </h2>
+            <div id="datosResumen" style="margin-bottom:14px;font-size:0.94rem;"></div>
+            <div id="tablaIndicadores"></div>
+            <div id="bloqueCuestionario" style="margin-top:14px;"></div>
+
+            <div class="redaccion-box">
+                <strong>Síntesis Psicológica Integrada (lista para copiar):</strong>
+                <p id="textoSintesis" style="margin:6px 0 0 0;"></p>
+            </div>
+
+            <div class="btn-group no-print" style="margin-top:20px;">
+                <button type="button" class="btn btn-copy" onclick="copiarSintesis()">📋 Copiar Síntesis</button>
+                <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        const SIGNIFICADOS = {
+            trazo: {
+                fuerte: "Se asocia a rasgos de tensión, impulsividad o fuertes pulsiones; en personas con adecuada sublimación refleja firmeza y seguridad.",
+                debil: "Suele asociarse a ansiedad, retraimiento, timidez, inhibición o disminuida socialización.",
+                mixto: "Indica progreso madurativo; en el plano psicológico refleja un carácter fluctuante donde pueden alternarse actitudes sumisas y asertivas/agresivas.",
+                medio: "Expresa adecuada maduración psicomotriz e integración equilibrada de los impulsos y el control emocional."
+            },
+            espacio_h: {
+                superior: "Se vincula con la proyección de ideales y actividad mental creativa; en sentido sintomático puede reflejar tendencia a la evasión o refugio en la fantasía.",
+                media: "Indica una adecuada ubicación frente a la realidad y equilibrio adaptativo.",
+                inferior: "Se asocia con apego al principio de realidad y objetividad; en sentido sintomático puede reflejar vivencia de una realidad exigente o frustrante."
+            },
+            espacio_v: {
+                izquierda: "Hace referencia a añoranza de vivencias pasadas o apego a lo conocido; en sentido sintomático sugiere fijación o rigidez hacia el pasado.",
+                centro: "Refleja orientación al presente y búsqueda de equilibrio o contención.",
+                derecha: "Identifica orientación hacia el presente y proyección hacia el futuro e iniciativa."
+            },
+            tamano: {
+                pequeno: "Sugiere inhibición de la expansión vital y tendencia a replegarse en sí mismo.",
+                adecuado: "Refleja una expansión vital equilibrada y adecuada adaptación al entorno.",
+                grande: "Expresa necesidad de expansión, vitalidad o deseo de mostrarse fuerte y capaz ante los demás."
+            },
+            proporcion: {
+                adecuada: "Reconoce y respeta adecuadamente los roles y jerarquías dentro del sistema familiar.",
+                inadecuada: "Evidencia valoración diferenciada de los miembros de la familia o dificultad para aceptar las jerarquías establecidas."
+            },
+            direccion: {
+                izq_der: "Corresponde al movimiento progresivo natural.",
+                der_izq: "Indica un movimiento inverso que puede asociarse a tendencia regresiva o cautela.",
+                aleatoria: "Refleja un ordenamiento no lineal, vinculado a la priorización afectiva o emocional al representar a los integrantes."
+            },
+            repeticion: {
+                presente: "Sugiere percepción de rigidez o monotonía en el ambiente familiar y tendencia a repetir patrones de conducta como mecanismo defensivo.",
+                ausente: "Muestra flexibilidad y diferenciación al representar a cada integrante de la familia."
+            },
+            expresion: {
+                curvas: "Corresponde al tipo sensorial: espontáneo, vital y sensible al ambiente y a la calidez de los vínculos familiares.",
+                rectas: "Corresponde al tipo racional: espontaneidad regulada por el control, con tendencia a ser paciente, constante y estructurado.",
+                rigidos: "Sugiere inhibición, control emocional marcado y percepción de distancia afectiva entre los miembros de la familia."
+            },
+            sintesis: {
+                presente: "Refleja atención al detalle, minuciosidad y constancia en la realización de las tareas.",
+                ausente: "Puede asociarse a desatención, descuido o dificultad para culminar actividades iniciadas."
+            },
+            rivalidad: {
+                omision: "La omisión de un integrante suele reflejar distancia afectiva, conflicto o rivalidad hacia esa figura.",
+                desvalorizacion: "La disminución de tamaño, ubicación al final o escasez de detalles sugiere desvalorización afectiva o conflicto relacional.",
+                animales: "La presencia de animales u objetos sustitutivos puede canalizar impulsos agresivos o desplazamientos afectivos.",
+                eliminacion_yo: "La omisión de sí mismo sugiere sentimientos de inadecuación, desvalorización personal o dificultad para sentirse integrado en el núcleo familiar.",
+                regresion: "La identificación con figuras menores o bebés refleja una reacción regresiva y búsqueda de mayor protección o seguridad.",
+                aislamiento: "El distanciamiento físico o encierro de personajes indica barreras emocionales y percepción de escasa cohesión familiar."
+            },
+            conflicto: {
+                sombreado_sutil: "Constituye un indicador de ansiedad o preocupación localizada.",
+                sombreado_fuerte: "Refleja niveles elevados de ansiedad acompañados de tensión o impulsos agresivos.",
+                borraduras: "Indica ansiedad vinculada a insatisfacción consciente, tendencia al perfeccionismo o conflicto con la figura corregida."
+            }
+        };
+
+        const LABELS_CAT = {
+            trazo: "1. Trazo",
+            espacio_h: "2a. Espacio (Horizontal)",
+            espacio_v: "2b. Espacio (Vertical)",
+            tamano: "3a. Tamaño",
+            proporcion: "3b. Proporcionalidad",
+            direccion: "3c. Direccionalidad",
+            repeticion: "4. Repetición",
+            expresion: "5. Expresión",
+            sintesis: "6. Síntesis",
+            rivalidad: "7. Rivalidad / Vínculos",
+            conflicto: "8. Sombreado y Borraduras"
+        };
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('#familiaForm input[type="radio"]')) {
+                const name = e.target.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.parentElement.classList.remove('selected');
+                    if (r.checked) r.parentElement.classList.add('selected');
+                });
+                const sig = document.getElementById('sig_' + name);
+                if (sig && SIGNIFICADOS[name] && SIGNIFICADOS[name][e.target.value]) {
+                    sig.textContent = SIGNIFICADOS[name][e.target.value];
+                    sig.style.display = 'block';
+                }
+            }
+            if (e.target.matches('#familiaForm input[type="checkbox"]')) {
+                e.target.parentElement.classList.toggle('selected', e.target.checked);
+                const name = e.target.name;
+                const checked = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+                    .map(c => SIGNIFICADOS[name][c.value]);
+                const sig = document.getElementById('sig_' + name);
+                if (sig) {
+                    sig.textContent = checked.join(' ');
+                    sig.style.display = checked.length ? 'block' : 'none';
+                }
+            }
+        });
+
+        function generarInforme() {
+            const radios = ['trazo', 'espacio_h', 'espacio_v', 'tamano', 'proporcion', 'direccion', 'repeticion', 'expresion', 'sintesis'];
+            const checks = ['rivalidad', 'conflicto'];
+            let filas = [];
+            let sintesisPartes = [];
+
+            radios.forEach(name => {
+                const sel = document.querySelector(`input[name="${name}"]:checked`);
+                if (sel) {
+                    const textoOpcion = sel.parentElement.textContent.trim();
+                    const interp = SIGNIFICADOS[name][sel.value];
+                    filas.push(`<tr><td><b>${LABELS_CAT[name]}</b></td><td>${textoOpcion}</td><td>${interp}</td></tr>`);
+                    sintesisPartes.push(interp);
+                }
+            });
+
+            checks.forEach(name => {
+                const sels = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`));
+                if (sels.length > 0) {
+                    const opciones = sels.map(s => s.parentElement.textContent.trim()).join(', ');
+                    const interps = sels.map(s => SIGNIFICADOS[name][s.value]).join(' ');
+                    filas.push(`<tr><td><b>${LABELS_CAT[name]}</b></td><td>${opciones}</td><td>${interps}</td></tr>`);
+                    sintesisPartes.push(interps);
+                }
+            });
+
+            if (filas.length === 0) {
+                alert("Selecciona al menos un indicador antes de generar la interpretación.");
+                return;
+            }
+
+            const nombre = document.getElementById('nombre').value.trim() || "No registrado";
+            const edad = document.getElementById('edad').value || "-";
+            const fecha = document.getElementById('fecha').value || "-";
+            const tiempo = document.getElementById('tiempo').value.trim() || "-";
+            const famReal = document.getElementById('familiaReal').value.trim();
+
+            document.getElementById('datosResumen').innerHTML = `
+                <b>Evaluado:</b> ${nombre} &nbsp;|&nbsp;
+                <b>Edad:</b> ${edad} &nbsp;|&nbsp;
+                <b>Fecha:</b> ${fecha} &nbsp;|&nbsp;
+                <b>Tiempo:</b> ${tiempo}
+                ${famReal ? `<br><b>Familia real / Orden:</b> ${famReal}` : ''}
+            `;
+
+            document.getElementById('tablaIndicadores').innerHTML = `
+                <table class="resumen-table">
+                    <thead><tr><th style="width:22%;">Indicador</th><th style="width:24%;">Observación</th><th>Hipótesis Interpretativa</th></tr></thead>
+                    <tbody>${filas.join('')}</tbody>
+                </table>
+            `;
+
+            // Cuestionario opcional
+            const qFields = [
+                ["Ubicación y actividad", document.getElementById('q_donde').value.trim()],
+                ["Más bueno", document.getElementById('q_bueno').value.trim()],
+                ["Menos bueno", document.getElementById('q_menos_bueno').value.trim()],
+                ["Más / Menos feliz", document.getElementById('q_feliz').value.trim()],
+                ["Preferencia / Identificación", document.getElementById('q_prefiere').value.trim()],
+                ["Historia / Otros", document.getElementById('q_historia').value.trim()]
+            ].filter(x => x[1]);
+
+            if (qFields.length > 0) {
+                document.getElementById('bloqueCuestionario').innerHTML = `
+                    <h3 style="color:#3d4f2a;margin:14px 0 6px 0;font-size:1rem;">Registro del Cuestionario e Historia</h3>
+                    <table class="resumen-table">
+                        <tbody>${qFields.map(([k, v]) => `<tr><td style="width:28%;"><b>${k}</b></td><td>${v}</td></tr>`).join('')}</tbody>
+                    </table>
+                `;
+            } else {
+                document.getElementById('bloqueCuestionario').innerHTML = '';
+            }
+
+            document.getElementById('textoSintesis').textContent = sintesisPartes.join(' ');
+            document.getElementById('resultadoBox').style.display = 'block';
+            document.getElementById('resultadoBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarSintesis() {
+            const txt = document.getElementById('textoSintesis').textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                alert("✓ Síntesis copiada al portapapeles.");
+            });
+        }
+
+        function limpiarTodo() {
+            if (confirm("¿Deseas limpiar todo el formulario del Test de la Familia?")) {
+                document.getElementById('familiaForm').reset();
+                document.getElementById('fecha').valueAsDate = new Date();
+                document.querySelectorAll('.option-btn').forEach(el => el.classList.remove('selected'));
+                document.querySelectorAll('.significado').forEach(el => { el.textContent = ''; el.style.display = 'none'; });
+                document.getElementById('resultadoBox').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

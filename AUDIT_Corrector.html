@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector AUDIT - Consumo de Alcohol</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            background: #3d4f2a; color: #fff; padding: 18px 20px; border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.55rem; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .header-sub { font-size: 0.92rem; opacity: 0.9; margin-top: 4px; text-align: center; }
+        .container {
+            max-width: 960px; margin: 20px auto; background: #fff; padding: 24px;
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .datos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px; background: #f6fbf3; border: 1px solid #b6d7a8;
+            padding: 16px; border-radius: 8px; margin-bottom: 22px;
+        }
+        .form-section { display: flex; flex-direction: column; }
+        .form-label { font-weight: 600; margin-bottom: 5px; color: #3d4f2a; font-size: 0.92rem; }
+        .form-input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.96rem; }
+        .instructions {
+            font-size: 0.92rem; color: #444; background: #fafafa; border: 1px solid #e0e0e0;
+            padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; line-height: 1.45;
+        }
+        .audit-card {
+            border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;
+            background: #fcfdfc;
+        }
+        .audit-card.disabled-q { opacity: 0.5; background: #f0f0f0; }
+        .audit-q { font-weight: 600; margin-bottom: 8px; color: #222; }
+        .audit-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+        .option-btn {
+            display: inline-block; padding: 6px 12px; border: 1px solid #ccc; border-radius: 5px;
+            cursor: pointer; background: #fff; font-size: 0.88rem; transition: 0.15s;
+        }
+        .option-btn input { display: none; }
+        .option-btn.selected { background-color: #3d4f2a; color: #fff; border-color: #3d4f2a; font-weight: bold; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+        .btn {
+            background-color: #3d4f2a; color: #fff; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background-color: #b30000; }
+        .btn-print { background-color: #2c5f8a; }
+        .btn-copy { background-color: #218838; }
+        .result-box {
+            margin-top: 28px; padding: 22px; border: 2px solid #3d4f2a;
+            border-radius: 10px; background: #fff;
+        }
+        .resumen-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95rem; }
+        .resumen-table th, .resumen-table td { border: 1px solid #ccc; padding: 9px 10px; text-align: center; }
+        .resumen-table th { background: #eaf3e2; color: #3d4f2a; }
+        .resumen-table td.interp { text-align: left; }
+        .badge-ok { color: #228B22; font-weight: bold; }
+        .badge-warn { color: #d97706; font-weight: bold; }
+        .badge-alert { color: #b30000; font-weight: bold; }
+        .redaccion-box {
+            background: #f6fbf3; border-left: 4px solid #3d4f2a; padding: 12px 16px;
+            border-radius: 6px; margin-top: 14px; line-height: 1.5; font-size: 0.96rem;
+        }
+        .aviso {
+            display: none; background: #ffebee; color: #c62828; border: 1px solid #ef9a9a;
+            padding: 10px 14px; border-radius: 6px; margin-top: 14px; font-weight: 600; text-align: center;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .container { box-shadow: none; margin: 0; padding: 10px; max-width: 100%; }
+            .result-box { border: 2px solid #3d4f2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar no-print">
+        <div class="header-title">TEST AUDIT</div>
+        <div class="header-sub">Test de Identificación de Trastornos por Consumo de Alcohol — Corrección Sistematizada</div>
+    </div>
+
+    <div class="container">
+        <form id="auditForm" class="no-print">
+            <div class="datos-grid">
+                <div class="form-section">
+                    <label class="form-label" for="nombre">Apellidos y Nombres</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Ej. Pérez Gómez, Juan">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="dni">DNI / Código</label>
+                    <input class="form-input" type="text" id="dni" placeholder="Opcional">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="edad">Edad</label>
+                    <input class="form-input" type="number" id="edad" min="12" max="99" placeholder="Ej. 20">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-input" type="date" id="fecha">
+                </div>
+            </div>
+
+            <div class="instructions">
+                <b>Instrucciones:</b> Registre las respuestas sobre el consumo de bebidas alcohólicas durante el último año.<br>
+                • Si en la <b>pregunta 1 responde "Nunca" (0)</b>, el sistema salta automáticamente a las preguntas <b>9 y 10</b> (ítems 2–8 en 0).<br>
+                • Si la suma de las <b>preguntas 2 y 3 es 0</b>, el sistema salta automáticamente a las preguntas <b>9 y 10</b> (ítems 4–8 en 0).
+            </div>
+
+            <div id="auditContainer"></div>
+
+            <div id="aviso" class="aviso"></div>
+
+            <div class="btn-group">
+                <button type="button" class="btn" onclick="calcularAUDIT()">Calcular Resultados</button>
+                <button type="button" class="btn btn-danger" onclick="limpiarAUDIT()">Limpiar Todo</button>
+            </div>
+        </form>
+
+        <div id="resultadoBox" class="result-box" style="display:none;">
+            <h2 style="text-align:center;color:#3d4f2a;margin-top:0;border-bottom:2px solid #3d4f2a;padding-bottom:8px;">
+                INFORME DE TAMIZAJE — AUDIT
+            </h2>
+            <div id="datosResumen" style="margin-bottom:14px;font-size:0.95rem;"></div>
+            <div id="tablaAUDIT"></div>
+            <div class="redaccion-box">
+                <strong>Interpretación AUDIT (lista para copiar):</strong>
+                <p id="textoAUDIT" style="margin:6px 0 0 0;"></p>
+            </div>
+
+            <div class="btn-group no-print" style="margin-top:20px;">
+                <button type="button" class="btn btn-copy" onclick="copiarInterpretacion()">📋 Copiar Interpretación</button>
+                <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        const AUDIT_ITEMS = [
+            {
+                q: "1. ¿Con qué frecuencia consume alguna bebida alcohólica?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Una o menos veces al mes (1)"],
+                    [2, "De 2 a 4 veces al mes (2)"],
+                    [3, "De 2 a 3 veces a la semana (3)"],
+                    [4, "4 o más veces a la semana (4)"]
+                ]
+            },
+            {
+                q: "2. ¿Cuántas consumiciones de bebidas alcohólicas suele realizar en un día de consumo normal?",
+                opts: [
+                    [0, "1 o 2 (0)"],
+                    [1, "3 o 4 (1)"],
+                    [2, "5 o 6 (2)"],
+                    [3, "7, 8 o 9 (3)"],
+                    [4, "10 o más (4)"]
+                ]
+            },
+            {
+                q: "3. ¿Con qué frecuencia toma 6 o más bebidas alcohólicas en un solo día?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "4. ¿Con qué frecuencia en el curso del último año ha sido incapaz de parar de beber una vez había empezado?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "5. ¿Con qué frecuencia en el curso del último año no pudo hacer lo que se esperaba de usted porque había bebido?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "6. ¿Con qué frecuencia en el curso del último año ha necesitado beber en ayunas para recuperarse después de haber bebido mucho el día anterior?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "7. ¿Con qué frecuencia en el curso del último año ha tenido remordimientos o sentimientos de culpa después de haber bebido?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "8. ¿Con qué frecuencia en el curso del último año no ha podido recordar lo que sucedió la noche anterior porque había estado bebiendo?",
+                opts: [
+                    [0, "Nunca (0)"],
+                    [1, "Menos de una vez al mes (1)"],
+                    [2, "Mensualmente (2)"],
+                    [3, "Semanalmente (3)"],
+                    [4, "A diario o casi a diario (4)"]
+                ]
+            },
+            {
+                q: "9. ¿Usted o alguna otra persona ha resultado herido porque usted había bebido?",
+                opts: [
+                    [0, "No (0)"],
+                    [2, "Sí, pero no en el curso del último año (2)"],
+                    [4, "Sí, el último año (4)"]
+                ]
+            },
+            {
+                q: "10. ¿Algún familiar, amigo, médico o profesional sanitario ha mostrado preocupación por su consumo de bebidas alcohólicas o le han sugerido que deje de beber?",
+                opts: [
+                    [0, "No (0)"],
+                    [2, "Sí, pero no en el curso del último año (2)"],
+                    [4, "Sí, el último año (4)"]
+                ]
+            }
+        ];
+
+        const auditContainer = document.getElementById('auditContainer');
+        AUDIT_ITEMS.forEach((item, idx) => {
+            const num = idx + 1;
+            const div = document.createElement('div');
+            div.className = 'audit-card';
+            div.id = `auditCard${num}`;
+            div.innerHTML = `
+                <div class="audit-q">${item.q}</div>
+                <div class="audit-opts">
+                    ${item.opts.map(([val, lbl]) =>
+                        `<label class="option-btn"><input type="radio" name="audit${num}" value="${val}">${lbl}</label>`
+                    ).join('')}
+                </div>
+            `;
+            auditContainer.appendChild(div);
+        });
+
+        function setRangeDisabled(start, end, disable) {
+            for (let i = start; i <= end; i++) {
+                const card = document.getElementById(`auditCard${i}`);
+                card.classList.toggle('disabled-q', disable);
+                document.querySelectorAll(`input[name="audit${i}"]`).forEach(r => {
+                    r.disabled = disable;
+                    if (disable) {
+                        r.checked = (r.value === "0");
+                        r.parentElement.classList.toggle('selected', r.checked);
+                    }
+                });
+            }
+        }
+
+        function evaluarSaltos() {
+            const q1 = document.querySelector('input[name="audit1"]:checked');
+            if (q1 && q1.value === "0") {
+                setRangeDisabled(2, 8, true);
+                return;
+            }
+            setRangeDisabled(2, 3, false);
+            const q2 = document.querySelector('input[name="audit2"]:checked');
+            const q3 = document.querySelector('input[name="audit3"]:checked');
+            if (q2 && q3 && (parseInt(q2.value) + parseInt(q3.value) === 0)) {
+                setRangeDisabled(4, 8, true);
+            } else {
+                setRangeDisabled(4, 8, false);
+            }
+        }
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input[type="radio"]')) {
+                const name = e.target.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.parentElement.classList.remove('selected');
+                    if (r.checked) r.parentElement.classList.add('selected');
+                });
+                if (name === 'audit1' || name === 'audit2' || name === 'audit3') {
+                    evaluarSaltos();
+                }
+            }
+        });
+
+        function calcularAUDIT() {
+            const aviso = document.getElementById('aviso');
+            aviso.style.display = 'none';
+
+            let auditTotal = 0;
+            for (let i = 1; i <= 10; i++) {
+                const sel = document.querySelector(`input[name="audit${i}"]:checked`);
+                if (!sel) {
+                    aviso.textContent = `Falta responder la pregunta ${i} del AUDIT.`;
+                    aviso.style.display = 'block';
+                    return;
+                }
+                auditTotal += parseInt(sel.value);
+            }
+
+            let auditCat = "", auditBadge = "", auditRec = "", textoAUDIT = "";
+            if (auditTotal < 8) {
+                auditCat = "Sin riesgo (< 8 puntos)";
+                auditBadge = "badge-ok";
+                auditRec = "No requiere intervención.";
+                textoAUDIT = "El evaluado no evidencia riesgo relacionado con el consumo de alcohol.";
+            } else if (auditTotal <= 15) {
+                auditCat = "Consumo inicial (8 – 15 puntos)";
+                auditBadge = "badge-warn";
+                auditRec = "Consejo simple enfocado en la reducción del consumo de riesgo.";
+                textoAUDIT = "El evaluado presenta ingesta ocasional, sin evidencias de consumo inadecuado.";
+            } else if (auditTotal <= 19) {
+                auditCat = "Consumo moderado (16 – 19 puntos)";
+                auditBadge = "badge-alert";
+                auditRec = "Requiere seguimiento: terapia breve y abordaje continuado.";
+                textoAUDIT = "El evaluado presenta consumo moderado, por lo que se recomienda promover hábitos de consumo responsables.";
+            } else {
+                auditCat = "Posible dependencia alcohólica (≥ 20 puntos)";
+                auditBadge = "badge-alert";
+                auditRec = "Requiere seguimiento y evaluación diagnóstica más amplia de la dependencia de alcohol.";
+                textoAUDIT = "El evaluado presenta indicadores compatibles con posible dependencia, sugiriendo un patrón de consumo inadecuado que requiere evaluación y orientación profesional.";
+            }
+
+            document.getElementById('tablaAUDIT').innerHTML = `
+                <table class="resumen-table">
+                    <thead>
+                        <tr><th>Puntaje Total (0–40)</th><th>Categoría</th><th>Recomendación Clínica</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-size:1.2rem;font-weight:bold;">${auditTotal}</td>
+                            <td><span class="${auditBadge}">${auditCat}</span></td>
+                            <td class="interp">${auditRec}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('textoAUDIT').textContent = textoAUDIT;
+
+            const nombre = document.getElementById('nombre').value.trim() || "No registrado";
+            const dni = document.getElementById('dni').value.trim() || "-";
+            const edad = document.getElementById('edad').value || "-";
+            const fecha = document.getElementById('fecha').value || "-";
+
+            document.getElementById('datosResumen').innerHTML = `
+                <b>Evaluado:</b> ${nombre} &nbsp;|&nbsp;
+                <b>DNI/Cód.:</b> ${dni} &nbsp;|&nbsp;
+                <b>Edad:</b> ${edad} &nbsp;|&nbsp;
+                <b>Fecha:</b> ${fecha}
+            `;
+
+            document.getElementById('resultadoBox').style.display = 'block';
+            document.getElementById('resultadoBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarInterpretacion() {
+            const audit = document.getElementById('textoAUDIT').textContent;
+            navigator.clipboard.writeText(audit).then(() => {
+                alert("✓ Interpretación AUDIT copiada al portapapeles.");
+            });
+        }
+
+        function limpiarAUDIT() {
+            if (confirm("¿Deseas limpiar todas las respuestas y resultados del AUDIT?")) {
+                document.getElementById('auditForm').reset();
+                document.getElementById('fecha').valueAsDate = new Date();
+                setRangeDisabled(2, 8, false);
+                document.querySelectorAll('.option-btn').forEach(el => el.classList.remove('selected'));
+                document.getElementById('resultadoBox').style.display = 'none';
+                document.getElementById('aviso').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

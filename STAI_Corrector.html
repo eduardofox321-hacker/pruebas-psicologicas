@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector STAI - Cuestionario de Ansiedad Estado-Rasgo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            background: #3d4f2a; color: #fff; padding: 18px 20px; border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.55rem; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .header-sub { font-size: 0.92rem; opacity: 0.9; margin-top: 4px; text-align: center; }
+        .container {
+            max-width: 1050px; margin: 20px auto; background: #fff; padding: 24px;
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .datos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px; background: #f6fbf3; border: 1px solid #b6d7a8;
+            padding: 16px; border-radius: 8px; margin-bottom: 22px;
+        }
+        .form-section { display: flex; flex-direction: column; }
+        .form-label { font-weight: 600; margin-bottom: 5px; color: #3d4f2a; font-size: 0.92rem; }
+        .form-input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.96rem; }
+        .section-title {
+            background: #eaf3e2; color: #3d4f2a; padding: 10px 14px; border-left: 5px solid #3d4f2a;
+            border-radius: 4px; font-size: 1.15rem; font-weight: bold; margin: 24px 0 10px 0;
+        }
+        .instructions {
+            font-size: 0.92rem; color: #444; background: #fafafa; border: 1px solid #e0e0e0;
+            padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; line-height: 1.45;
+        }
+        .test-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 0.92rem; }
+        .test-table th, .test-table td { border: 1px solid #ddd; padding: 7px 6px; text-align: center; }
+        .test-table th { background-color: #3d4f2a; color: #fff; font-weight: 600; }
+        .test-table td.item { text-align: left; padding-left: 10px; }
+        .test-table tr:nth-child(even) { background-color: #fafcfa; }
+        .option-btn {
+            display: inline-block; padding: 5px 10px; border: 1px solid #ccc; border-radius: 5px;
+            cursor: pointer; background: #fff; font-size: 0.85rem; transition: 0.15s; min-width: 78px;
+        }
+        .option-btn input { display: none; }
+        .option-btn.selected { background-color: #3d4f2a; color: #fff; border-color: #3d4f2a; font-weight: bold; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+        .btn {
+            background-color: #3d4f2a; color: #fff; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background-color: #b30000; }
+        .btn-print { background-color: #2c5f8a; }
+        .result-box {
+            margin-top: 26px; padding: 20px; border: 2px solid #3d4f2a;
+            border-radius: 10px; background: #fff;
+        }
+        .resumen-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.95rem; }
+        .resumen-table th, .resumen-table td { border: 1px solid #ccc; padding: 9px 10px; text-align: center; }
+        .resumen-table th { background: #eaf3e2; color: #3d4f2a; }
+        .resumen-table td.interp { text-align: left; }
+        .nivel-bajo { color: #228B22; font-weight: bold; }
+        .nivel-medio { color: #d97706; font-weight: bold; }
+        .nivel-alto { color: #b30000; font-weight: bold; }
+        .aviso {
+            display: none; background: #ffebee; color: #c62828; border: 1px solid #ef9a9a;
+            padding: 10px 14px; border-radius: 6px; margin-top: 14px; font-weight: 600; text-align: center;
+        }
+        .chart-wrap { max-width: 550px; margin: 20px auto 10px auto; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .container { box-shadow: none; margin: 0; padding: 10px; max-width: 100%; }
+            .result-box { border: 2px solid #3d4f2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar no-print">
+        <div class="header-title">CUESTIONARIO DE ANSIEDAD ESTADO - RASGO (STAI)</div>
+        <div class="header-sub">C. D. Spielberger, R. L. Gorsuch y R. E. Lushene — Adaptación Española (TEA)</div>
+    </div>
+
+    <div class="container">
+        <form id="staiForm" class="no-print">
+            <div class="datos-grid">
+                <div class="form-section">
+                    <label class="form-label" for="nombre">Apellidos y Nombres</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Ej. Pérez Gómez, Juan">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="edad">Edad (años) *</label>
+                    <input class="form-input" type="number" id="edad" min="12" max="99" required placeholder="Ej. 20">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="sexo">Sexo *</label>
+                    <select class="form-input" id="sexo" required>
+                        <option value="">Seleccione...</option>
+                        <option value="V">Varón</option>
+                        <option value="M">Mujer</option>
+                    </select>
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="fecha">Fecha de evaluación</label>
+                    <input class="form-input" type="date" id="fecha">
+                </div>
+            </div>
+
+            <div class="section-title">PARTE 1: ANSIEDAD ESTADO (A/E)</div>
+            <div class="instructions">
+                <b>Instrucciones:</b> Lea cada frase y señale la puntuación de 0 a 3 que indique mejor cómo se siente usted <b>AHORA MISMO, en este momento</b>. No hay respuestas buenas ni malas.
+            </div>
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px;">N°</th>
+                        <th>Ítem</th>
+                        <th>0 - Nada</th>
+                        <th>1 - Algo</th>
+                        <th>2 - Bastante</th>
+                        <th>3 - Mucho</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyAE"></tbody>
+            </table>
+
+            <div class="section-title">PARTE 2: ANSIEDAD RASGO (A/R)</div>
+            <div class="instructions">
+                <b>Instrucciones:</b> Lea cada frase y señale la puntuación de 0 a 3 que indique mejor cómo se siente usted <b>EN GENERAL, en la mayoría de las ocasiones</b>. No hay respuestas buenas ni malas.
+            </div>
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px;">N°</th>
+                        <th>Ítem</th>
+                        <th>0 - Casi nunca</th>
+                        <th>1 - A veces</th>
+                        <th>2 - A menudo</th>
+                        <th>3 - Casi siempre</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyAR"></tbody>
+            </table>
+
+            <div id="aviso" class="aviso"></div>
+
+            <div class="btn-group">
+                <button type="button" class="btn" onclick="calcularSTAI()">Calcular Resultados</button>
+                <button type="button" class="btn btn-danger" onclick="limpiarSTAI()">Limpiar Todo</button>
+            </div>
+        </form>
+
+        <div id="resultadoBox" class="result-box" style="display:none;">
+            <h2 style="text-align:center;color:#3d4f2a;margin-top:0;border-bottom:2px solid #3d4f2a;padding-bottom:8px;">
+                INFORME DE RESULTADOS — STAI
+            </h2>
+            <div id="datosResumen" style="margin-bottom:14px;font-size:0.95rem;"></div>
+            <div id="tablaResultados"></div>
+            <div class="chart-wrap">
+                <canvas id="staiChart" height="190"></canvas>
+            </div>
+            <div style="font-size:0.85rem;color:#555;margin-top:12px;line-height:1.4;">
+                <b>Referencia normativa:</b> Baremos de adaptación española (TEA Ediciones) según sexo y grupo etario (Adolescentes: hasta 19 años inclusive; Adultos: 20 años o más). Escala de centiles (1–99) y decatipos (1–10).
+            </div>
+            <div class="btn-group no-print" style="margin-top:18px;">
+                <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fecha actual por defecto
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        const ITEMS_AE = [
+            "Me siento calmado",
+            "Me siento seguro",
+            "Estoy tenso",
+            "Estoy contrariado",
+            "Me siento cómodo (estoy a gusto)",
+            "Me siento alterado",
+            "Estoy preocupado ahora por posibles desgracias futuras",
+            "Me siento descansado",
+            "Me siento angustiado",
+            "Me siento confortable",
+            "Tengo confianza en mí mismo",
+            "Me siento nervioso",
+            "Estoy desasosegado",
+            "Me siento muy \"atado\" (como oprimido)",
+            "Estoy relajado",
+            "Me siento satisfecho",
+            "Estoy preocupado",
+            "Me siento aturdido y sobreexcitado",
+            "Me siento alegre",
+            "En este momento me siento bien"
+        ];
+
+        const ITEMS_AR = [
+            "Me siento bien",
+            "Me canso rápidamente",
+            "Siento ganas de llorar",
+            "Me gustaría ser tan feliz como otros",
+            "Pierdo oportunidades por no decidirme pronto",
+            "Me siento descansado",
+            "Soy una persona tranquila, serena y sosegada",
+            "Veo que las dificultades se amontonan y no puedo con ellas",
+            "Me preocupo demasiado por cosas sin importancia",
+            "Soy feliz",
+            "Suelo tomar las cosas demasiado seriamente",
+            "Me falta confianza en mí mismo",
+            "Me siento seguro",
+            "No suelo afrontar las crisis o dificultades",
+            "Me siento triste (melancólico)",
+            "Estoy satisfecho",
+            "Me rondan y molestan pensamientos sin importancia",
+            "Me afectan tanto los desengaños, que no puedo olvidarlos",
+            "Soy una persona estable",
+            "Cuando pienso sobre asuntos y preocupaciones actuales, me pongo tenso y agitado"
+        ];
+
+        // Ítems invertidos según Manual STAI (p. 17)
+        const INV_AE = [1, 2, 5, 8, 10, 11, 15, 16, 19, 20];
+        const INV_AR = [21, 26, 27, 30, 33, 36, 39];
+
+        const LABELS_AE = ["Nada", "Algo", "Bastante", "Mucho"];
+        const LABELS_AR = ["Casi nunca", "A veces", "A menudo", "Casi siempre"];
+
+        function renderTable(items, startNum, labels, tbodyId) {
+            const tbody = document.getElementById(tbodyId);
+            items.forEach((txt, idx) => {
+                const num = startNum + idx;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${num}</td><td class="item">${txt}</td>` +
+                    labels.map((lbl, val) =>
+                        `<td><label class="option-btn"><input type="radio" name="item${num}" value="${val}">${lbl}</label></td>`
+                    ).join('');
+                tbody.appendChild(tr);
+            });
+        }
+
+        renderTable(ITEMS_AE, 1, LABELS_AE, 'bodyAE');
+        renderTable(ITEMS_AR, 21, LABELS_AR, 'bodyAR');
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input[type="radio"]')) {
+                const name = e.target.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.parentElement.classList.remove('selected');
+                    if (r.checked) r.parentElement.classList.add('selected');
+                });
+            }
+        });
+
+        // Baremos Tabla 9 (Manual STAI): pares [PD, Centil, Decatipo] ordenados de menor a mayor PD
+        const BAREMOS = {
+            "adol_V_E": [[2,1,1],[8,4,2],[9,5,2],[10,10,3],[11,15,3],[12,20,4],[13,25,4],[14,30,4],[16,35,5],[17,40,5],[19,45,5],[20,50,6],[22,55,6],[24,60,6],[26,65,6],[28,70,7],[31,75,7],[32,77,7],[34,80,7],[36,85,8],[37,89,8],[38,90,8],[43,95,9],[44,96,9],[45,97,9],[47,99,10]],
+            "adol_V_R": [[6,1,1],[10,4,2],[11,5,2],[12,10,3],[13,15,3],[14,20,4],[15,23,4],[16,25,4],[17,30,4],[18,35,5],[19,40,5],[20,50,6],[21,55,6],[22,60,6],[23,65,6],[24,70,7],[26,75,7],[27,77,7],[28,80,7],[30,85,8],[32,89,8],[33,90,8],[39,95,9],[40,96,9],[41,97,9],[46,99,10]],
+            "adol_M_E": [[4,1,1],[7,4,2],[8,5,2],[11,10,3],[12,11,3],[13,15,3],[14,20,4],[15,25,4],[16,30,4],[17,35,5],[18,40,5],[19,45,5],[22,50,6],[23,55,6],[25,60,6],[26,65,6],[28,70,7],[31,75,7],[33,77,7],[34,80,7],[36,85,8],[38,89,8],[39,90,8],[41,95,9],[42,96,9],[44,97,9],[53,99,10]],
+            "adol_M_R": [[7,1,1],[11,4,2],[12,5,2],[13,10,3],[14,11,3],[15,15,3],[16,20,4],[17,25,4],[18,30,4],[19,35,5],[20,40,5],[21,45,5],[22,50,6],[23,55,6],[25,60,6],[26,65,6],[27,70,7],[29,75,7],[30,77,7],[31,80,7],[33,85,8],[35,89,8],[36,90,8],[41,95,9],[42,96,9],[43,97,9],[49,99,10]],
+            "adul_V_E": [[2,1,1],[5,4,2],[6,5,2],[8,10,3],[9,11,3],[10,15,3],[12,20,4],[14,25,4],[15,30,4],[16,40,5],[18,45,5],[19,50,6],[20,55,6],[21,60,6],[23,65,6],[25,70,7],[28,75,7],[29,77,7],[30,80,7],[33,85,8],[36,89,8],[37,90,8],[40,95,9],[42,96,9],[43,97,9],[47,99,10]],
+            "adul_V_R": [[4,1,1],[7,4,2],[8,5,2],[9,10,3],[10,11,3],[11,15,3],[13,20,4],[14,25,4],[15,35,5],[17,40,5],[18,45,5],[19,50,6],[20,55,6],[21,60,6],[23,65,6],[24,70,7],[25,75,7],[26,77,7],[27,80,7],[29,85,8],[32,89,8],[33,90,8],[37,95,9],[38,96,9],[39,97,9],[46,99,10]],
+            "adul_M_E": [[2,1,1],[6,4,2],[7,5,2],[10,10,3],[11,11,3],[12,15,3],[13,20,4],[14,23,4],[15,25,4],[16,30,4],[17,35,5],[18,40,5],[19,45,5],[21,50,6],[23,55,6],[24,60,6],[26,65,6],[29,70,7],[31,75,7],[32,77,7],[34,80,7],[37,85,8],[40,89,8],[41,90,8],[47,95,9],[48,96,9],[49,97,9],[54,99,10]],
+            "adul_M_R": [[7,1,1],[10,4,2],[11,5,2],[12,10,3],[13,11,3],[14,15,3],[16,20,4],[17,25,4],[18,30,4],[20,35,5],[21,40,5],[23,45,5],[24,50,6],[26,55,6],[27,60,6],[29,65,6],[30,70,7],[32,75,7],[33,77,7],[34,80,7],[37,85,8],[39,89,8],[40,90,8],[43,95,9],[44,96,9],[45,97,9],[49,99,10]]
+        };
+
+        function lookupBaremo(key, pd) {
+            const tabla = BAREMOS[key];
+            if (pd <= tabla[0][0]) return { pc: tabla[0][1], dec: tabla[0][2] };
+            if (pd >= tabla[tabla.length - 1][0]) return { pc: tabla[tabla.length - 1][1], dec: tabla[tabla.length - 1][2] };
+            for (let i = 0; i < tabla.length; i++) {
+                if (tabla[i][0] === pd) return { pc: tabla[i][1], dec: tabla[i][2] };
+                if (tabla[i][0] > pd) {
+                    // Interpolación lineal entre el valor inferior y superior
+                    const [pd1, pc1, dec1] = tabla[i - 1];
+                    const [pd2, pc2, dec2] = tabla[i];
+                    const ratio = (pd - pd1) / (pd2 - pd1);
+                    return {
+                        pc: Math.round(pc1 + ratio * (pc2 - pc1)),
+                        dec: Math.round(dec1 + ratio * (dec2 - dec1))
+                    };
+                }
+            }
+            return { pc: 50, dec: 5 };
+        }
+
+        function clasificarNivel(pc) {
+            if (pc <= 25) return { nivel: "Bajo", cls: "nivel-bajo", color: "#228B22" };
+            if (pc <= 74) return { nivel: "Promedio / Moderado", cls: "nivel-medio", color: "#e67e22" };
+            return { nivel: "Alto / Elevado", cls: "nivel-alto", color: "#b30000" };
+        }
+
+        function textoInterpretacion(tipo, nivel) {
+            if (tipo === "AE") {
+                if (nivel === "Bajo") return "En el momento de la evaluación presenta calma, tranquilidad y ausencia de tensión situacional significativa.";
+                if (nivel === "Promedio / Moderado") return "Presenta un nivel esperable o moderado de activación emocional frente a la situación actual.";
+                return "Presenta niveles elevados de tensión, nerviosismo, preocupación o aprensión en el momento actual.";
+            } else {
+                if (nivel === "Bajo") return "Muestra una baja predisposición habitual a la ansiedad, con estabilidad emocional frente a situaciones cotidianas.";
+                if (nivel === "Promedio / Moderado") return "Presenta una propensión ansiosa dentro del rango esperado para su grupo normativo.";
+                return "Presenta una tendencia estable y marcada a percibir las situaciones como amenazadoras y responder con ansiedad.";
+            }
+        }
+
+        let staiChart = null;
+
+        function calcularSTAI() {
+            const aviso = document.getElementById('aviso');
+            aviso.style.display = 'none';
+
+            const edadVal = parseInt(document.getElementById('edad').value);
+            const sexoVal = document.getElementById('sexo').value;
+            if (!edadVal || !sexoVal) {
+                aviso.textContent = "Por favor, ingresa la Edad y el Sexo del evaluado para aplicar el baremo correcto.";
+                aviso.style.display = 'block';
+                return;
+            }
+
+            // Calcular A/E (ítems 1 a 20)
+            let sumAE = 0, contAE = 0;
+            for (let i = 1; i <= 20; i++) {
+                const sel = document.querySelector(`input[name="item${i}"]:checked`);
+                if (sel) {
+                    let v = parseInt(sel.value);
+                    if (INV_AE.includes(i)) v = 3 - v;
+                    sumAE += v;
+                    contAE++;
+                }
+            }
+
+            // Calcular A/R (ítems 21 a 40)
+            let sumAR = 0, contAR = 0;
+            for (let i = 21; i <= 40; i++) {
+                const sel = document.querySelector(`input[name="item${i}"]:checked`);
+                if (sel) {
+                    let v = parseInt(sel.value);
+                    if (INV_AR.includes(i)) v = 3 - v;
+                    sumAR += v;
+                    contAR++;
+                }
+            }
+
+            // Regla del manual: hasta 2 omisiones se prorratea; 3 o más invalida
+            if (contAE < 18 || contAR < 18) {
+                aviso.textContent = `Faltan respuestas: A/E tiene ${20 - contAE} sin responder y A/R tiene ${20 - contAR} sin responder. El manual permite máximo 2 omisiones por escala.`;
+                aviso.style.display = 'block';
+                return;
+            }
+
+            let notaProrrateo = "";
+            if (contAE < 20) {
+                sumAE = Math.round((sumAE / contAE) * 20);
+                notaProrrateo += ` (A/E prorrateado por ${20 - contAE} omisión/es)`;
+            }
+            if (contAR < 20) {
+                sumAR = Math.round((sumAR / contAR) * 20);
+                notaProrrateo += ` (A/R prorrateado por ${20 - contAR} omisión/es)`;
+            }
+
+            const grupoEdad = edadVal <= 19 ? "adol" : "adul";
+            const grupoTexto = (edadVal <= 19 ? "Adolescentes" : "Adultos") + " — " + (sexoVal === "V" ? "Varones" : "Mujeres");
+
+            const resAE = lookupBaremo(`${grupoEdad}_${sexoVal}_E`, sumAE);
+            const resAR = lookupBaremo(`${grupoEdad}_${sexoVal}_R`, sumAR);
+
+            const clasAE = clasificarNivel(resAE.pc);
+            const clasAR = clasificarNivel(resAR.pc);
+
+            const nombre = document.getElementById('nombre').value.trim() || "No registrado";
+            const fecha = document.getElementById('fecha').value || "-";
+
+            document.getElementById('datosResumen').innerHTML = `
+                <b>Evaluado:</b> ${nombre} &nbsp;|&nbsp;
+                <b>Edad:</b> ${edadVal} años &nbsp;|&nbsp;
+                <b>Sexo:</b> ${sexoVal === "V" ? "Varón" : "Mujer"} &nbsp;|&nbsp;
+                <b>Fecha:</b> ${fecha}<br>
+                <b>Baremo aplicado:</b> ${grupoTexto}${notaProrrateo}
+            `;
+
+            document.getElementById('tablaResultados').innerHTML = `
+                <table class="resumen-table">
+                    <thead>
+                        <tr>
+                            <th>Escala</th>
+                            <th>Puntaje Directo (0–60)</th>
+                            <th>Percentil (Pc)</th>
+                            <th>Decatipo (1–10)</th>
+                            <th>Nivel</th>
+                            <th>Interpretación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Ansiedad Estado (A/E)</b></td>
+                            <td>${sumAE}</td>
+                            <td>${resAE.pc}</td>
+                            <td>${resAE.dec}</td>
+                            <td><span class="${clasAE.cls}">${clasAE.nivel}</span></td>
+                            <td class="interp">${textoInterpretacion("AE", clasAE.nivel)}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Ansiedad Rasgo (A/R)</b></td>
+                            <td>${sumAR}</td>
+                            <td>${resAR.pc}</td>
+                            <td>${resAR.dec}</td>
+                            <td><span class="${clasAR.cls}">${clasAR.nivel}</span></td>
+                            <td class="interp">${textoInterpretacion("AR", clasAR.nivel)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('resultadoBox').style.display = 'block';
+
+            const ctx = document.getElementById('staiChart').getContext('2d');
+            if (staiChart) staiChart.destroy();
+            staiChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ansiedad Estado (A/E)', 'Ansiedad Rasgo (A/R)'],
+                    datasets: [{
+                        label: 'Percentil (Pc)',
+                        data: [resAE.pc, resAR.pc],
+                        backgroundColor: [clasAE.color, clasAR.color],
+                        borderRadius: 6,
+                        barThickness: 65
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentil (1 - 99)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            document.getElementById('resultadoBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function limpiarSTAI() {
+            if (confirm("¿Deseas limpiar todas las respuestas y resultados?")) {
+                document.getElementById('staiForm').reset();
+                document.getElementById('fecha').valueAsDate = new Date();
+                document.querySelectorAll('.option-btn.selected').forEach(el => el.classList.remove('selected'));
+                document.getElementById('resultadoBox').style.display = 'none';
+                document.getElementById('aviso').style.display = 'none';
+                if (staiChart) staiChart.destroy();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector SRQ-28 - Cuestionario de Síntomas</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f3; color: #222; }
+        .header-bar {
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            background: #3d4f2a; color: #fff; padding: 18px 20px; border-bottom: 4px solid #2b381d;
+        }
+        .header-title { font-size: 1.55rem; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .header-sub { font-size: 0.92rem; opacity: 0.9; margin-top: 4px; text-align: center; }
+        .container {
+            max-width: 1000px; margin: 20px auto; background: #fff; padding: 24px;
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .datos-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px; background: #f6fbf3; border: 1px solid #b6d7a8;
+            padding: 16px; border-radius: 8px; margin-bottom: 22px;
+        }
+        .form-section { display: flex; flex-direction: column; }
+        .form-label { font-weight: 600; margin-bottom: 5px; color: #3d4f2a; font-size: 0.92rem; }
+        .form-input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.96rem; }
+        .sub-title {
+            font-size: 0.98rem; font-weight: bold; color: #2b381d; margin: 18px 0 6px 0;
+            background: #eaf3e2; padding: 8px 12px; border-left: 4px solid #3d4f2a; border-radius: 4px;
+        }
+        .instructions {
+            font-size: 0.92rem; color: #444; background: #fafafa; border: 1px solid #e0e0e0;
+            padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; line-height: 1.45;
+        }
+        .test-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.92rem; }
+        .test-table th, .test-table td { border: 1px solid #ddd; padding: 7px 8px; text-align: center; }
+        .test-table th { background-color: #3d4f2a; color: #fff; font-weight: 600; }
+        .test-table td.item { text-align: left; }
+        .test-table tr:nth-child(even) { background-color: #fafcfa; }
+        .option-btn {
+            display: inline-block; padding: 5px 12px; border: 1px solid #ccc; border-radius: 5px;
+            cursor: pointer; background: #fff; font-size: 0.86rem; transition: 0.15s; min-width: 60px;
+        }
+        .option-btn input { display: none; }
+        .option-btn.selected { background-color: #3d4f2a; color: #fff; border-color: #3d4f2a; font-weight: bold; }
+        .option-btn.selected-si { background-color: #b30000; color: #fff; border-color: #b30000; font-weight: bold; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+        .btn {
+            background-color: #3d4f2a; color: #fff; border: none; padding: 11px 22px;
+            border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background-color: #b30000; }
+        .btn-print { background-color: #2c5f8a; }
+        .btn-copy { background-color: #218838; }
+        .result-box {
+            margin-top: 28px; padding: 22px; border: 2px solid #3d4f2a;
+            border-radius: 10px; background: #fff;
+        }
+        .resumen-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.94rem; }
+        .resumen-table th, .resumen-table td { border: 1px solid #ccc; padding: 8px 10px; text-align: center; }
+        .resumen-table th { background: #eaf3e2; color: #3d4f2a; }
+        .resumen-table td.interp { text-align: left; }
+        .badge-ok { color: #228B22; font-weight: bold; }
+        .badge-alert { color: #b30000; font-weight: bold; }
+        .redaccion-box {
+            background: #f6fbf3; border-left: 4px solid #3d4f2a; padding: 12px 16px;
+            border-radius: 6px; margin-top: 14px; line-height: 1.5; font-size: 0.96rem;
+        }
+        .aviso {
+            display: none; background: #ffebee; color: #c62828; border: 1px solid #ef9a9a;
+            padding: 10px 14px; border-radius: 6px; margin-top: 14px; font-weight: 600; text-align: center;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .container { box-shadow: none; margin: 0; padding: 10px; max-width: 100%; }
+            .result-box { border: 2px solid #3d4f2a; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar no-print">
+        <div class="header-title">CUESTIONARIO DE SÍNTOMAS (SRQ-28)</div>
+        <div class="header-sub">Tamizaje de Salud Mental — Corrección Sistematizada</div>
+    </div>
+
+    <div class="container">
+        <form id="srqForm" class="no-print">
+            <div class="datos-grid">
+                <div class="form-section">
+                    <label class="form-label" for="nombre">Apellidos y Nombres</label>
+                    <input class="form-input" type="text" id="nombre" placeholder="Ej. Pérez Gómez, Juan">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="dni">DNI / Código</label>
+                    <input class="form-input" type="text" id="dni" placeholder="Opcional">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="edad">Edad</label>
+                    <input class="form-input" type="number" id="edad" min="12" max="99" placeholder="Ej. 20">
+                </div>
+                <div class="form-section">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-input" type="date" id="fecha">
+                </div>
+            </div>
+
+            <div class="instructions">
+                <b>Instrucciones:</b> Marque <b>SÍ</b> o <b>NO</b> según las respuestas del evaluado. Cada respuesta positiva ("SÍ") suma 1 punto en su respectiva área.
+            </div>
+
+            <div class="sub-title">Área 1: Rasgos depresivos y ansiosos (Ítems 1–18 | Punto de corte: ≥ 9 "Sí")</div>
+            <table class="test-table">
+                <thead><tr><th style="width:45px;">N°</th><th>Pregunta</th><th style="width:85px;">SÍ</th><th style="width:85px;">NO</th></tr></thead>
+                <tbody id="srq1"></tbody>
+            </table>
+
+            <div class="sub-title">Área 2: Rasgos psicóticos (Ítems 19–22 | Punto de corte: ≥ 1 "Sí")</div>
+            <table class="test-table">
+                <thead><tr><th style="width:45px;">N°</th><th>Pregunta</th><th style="width:85px;">SÍ</th><th style="width:85px;">NO</th></tr></thead>
+                <tbody id="srq2"></tbody>
+            </table>
+
+            <div class="sub-title">Área 3: Indicador convulsivo (Ítem 23 | Punto de corte: "Sí")</div>
+            <table class="test-table">
+                <thead><tr><th style="width:45px;">N°</th><th>Pregunta</th><th style="width:85px;">SÍ</th><th style="width:85px;">NO</th></tr></thead>
+                <tbody id="srq3"></tbody>
+            </table>
+
+            <div class="sub-title">Área 4: Riesgo de consumo de alcohol (Ítems 24–28 | Punto de corte: ≥ 1 "Sí")</div>
+            <table class="test-table">
+                <thead><tr><th style="width:45px;">N°</th><th>Pregunta</th><th style="width:85px;">SÍ</th><th style="width:85px;">NO</th></tr></thead>
+                <tbody id="srq4"></tbody>
+            </table>
+
+            <div id="aviso" class="aviso"></div>
+
+            <div class="btn-group">
+                <button type="button" class="btn" onclick="calcularSRQ()">Calcular Resultados</button>
+                <button type="button" class="btn btn-danger" onclick="limpiarSRQ()">Limpiar Todo</button>
+            </div>
+        </form>
+
+        <div id="resultadoBox" class="result-box" style="display:none;">
+            <h2 style="text-align:center;color:#3d4f2a;margin-top:0;border-bottom:2px solid #3d4f2a;padding-bottom:8px;">
+                INFORME DE TAMIZAJE — SRQ-28
+            </h2>
+            <div id="datosResumen" style="margin-bottom:14px;font-size:0.95rem;"></div>
+            <div id="tablaSRQ"></div>
+            <div class="redaccion-box">
+                <strong>Interpretación SRQ (lista para copiar):</strong>
+                <p id="textoSRQ" style="margin:6px 0 0 0;"></p>
+            </div>
+
+            <div class="btn-group no-print" style="margin-top:20px;">
+                <button type="button" class="btn btn-copy" onclick="copiarInterpretacion()">📋 Copiar Interpretación</button>
+                <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        const SRQ_ITEMS = [
+            "¿Tiene frecuentes dolores de cabeza?",
+            "¿Tiene mal apetito?",
+            "¿Duerme mal?",
+            "¿Se asusta con facilidad?",
+            "¿Sufre de temblor de manos?",
+            "¿Se siente nervioso, tenso o aburrido?",
+            "¿Sufre de mala digestión?",
+            "¿No puede pensar con claridad?",
+            "¿Se siente triste?",
+            "¿Llora usted con mucha frecuencia?",
+            "¿Tiene dificultad en disfrutar sus actividades diarias?",
+            "¿Tiene dificultad para tomar decisiones?",
+            "¿Tiene dificultad en hacer su trabajo? (¿Sufre usted con su trabajo?)",
+            "¿Es incapaz de desempeñar un papel útil en su vida?",
+            "¿Ha perdido interés en las cosas?",
+            "¿Siente que usted es una persona inútil?",
+            "¿Ha tenido la idea de acabar con su vida?",
+            "¿Se siente cansado todo el tiempo?",
+            "¿Siente usted que alguien ha tratado de herirlo en alguna forma?",
+            "¿Es usted una persona mucho más importante de lo que piensan los demás?",
+            "¿Ha notado interferencias o algo raro en su pensamiento?",
+            "¿Oye voces sin saber de dónde vienen o que otras personas no pueden oír?",
+            "¿Ha tenido convulsiones, ataques o caídas al suelo, con movimientos de brazos y piernas, con mordedura de lengua o pérdida del conocimiento?",
+            "¿Alguna vez le ha parecido a su familia, sus amigos, su médico o a su sacerdote que usted estaba bebiendo demasiado licor?",
+            "¿Alguna vez ha querido dejar de beber, pero no ha podido?",
+            "¿Ha tenido alguna vez dificultades en el trabajo (o estudio) a causa de la bebida, como beber en el trabajo o en el colegio, o faltar a ellos?",
+            "¿Ha estado en riñas o lo han detenido estando borracho?",
+            "¿Le ha parecido alguna vez que usted bebía demasiado?"
+        ];
+
+        function renderSRQ(start, end, tbodyId) {
+            const tbody = document.getElementById(tbodyId);
+            for (let i = start; i <= end; i++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${i}</td>
+                    <td class="item">${SRQ_ITEMS[i - 1]}</td>
+                    <td><label class="option-btn"><input type="radio" name="srq${i}" value="1">SÍ</label></td>
+                    <td><label class="option-btn"><input type="radio" name="srq${i}" value="0">NO</label></td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        renderSRQ(1, 18, 'srq1');
+        renderSRQ(19, 22, 'srq2');
+        renderSRQ(23, 23, 'srq3');
+        renderSRQ(24, 28, 'srq4');
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input[type="radio"]')) {
+                const name = e.target.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.parentElement.classList.remove('selected', 'selected-si');
+                    if (r.checked) {
+                        r.parentElement.classList.add(r.value === "1" ? 'selected-si' : 'selected');
+                    }
+                });
+            }
+        });
+
+        function calcularSRQ() {
+            const aviso = document.getElementById('aviso');
+            aviso.style.display = 'none';
+
+            let srqAns = [];
+            for (let i = 1; i <= 28; i++) {
+                const sel = document.querySelector(`input[name="srq${i}"]:checked`);
+                if (!sel) {
+                    aviso.textContent = `Falta responder la pregunta ${i} del SRQ.`;
+                    aviso.style.display = 'block';
+                    return;
+                }
+                srqAns.push(parseInt(sel.value));
+            }
+
+            const pDepAns = srqAns.slice(0, 18).reduce((a, b) => a + b, 0);
+            const pPsic = srqAns.slice(18, 22).reduce((a, b) => a + b, 0);
+            const pConv = srqAns[22];
+            const pAlc = srqAns.slice(23, 28).reduce((a, b) => a + b, 0);
+
+            const hasDepAns = pDepAns >= 9;
+            const hasPsic = pPsic >= 1;
+            const hasConv = pConv >= 1;
+            const hasAlc = pAlc >= 1;
+
+            document.getElementById('tablaSRQ').innerHTML = `
+                <table class="resumen-table">
+                    <thead>
+                        <tr><th>Área Evaluada</th><th>Ítems</th><th>Puntaje ("Sí")</th><th>Criterio</th><th>Resultado</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="interp"><b>Rasgos depresivos y ansiosos</b></td>
+                            <td>1 – 18</td><td>${pDepAns} / 18</td><td>≥ 9</td>
+                            <td><span class="${hasDepAns ? 'badge-alert' : 'badge-ok'}">${hasDepAns ? 'INDICADOR PRESENTE' : 'Sin indicador'}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="interp"><b>Rasgos psicóticos</b></td>
+                            <td>19 – 22</td><td>${pPsic} / 4</td><td>≥ 1</td>
+                            <td><span class="${hasPsic ? 'badge-alert' : 'badge-ok'}">${hasPsic ? 'INDICADOR PRESENTE' : 'Sin indicador'}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="interp"><b>Indicador convulsivo</b></td>
+                            <td>23</td><td>${pConv} / 1</td><td>= 1</td>
+                            <td><span class="${hasConv ? 'badge-alert' : 'badge-ok'}">${hasConv ? 'INDICADOR PRESENTE' : 'Sin indicador'}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="interp"><b>Riesgo de consumo de alcohol</b></td>
+                            <td>24 – 28</td><td>${pAlc} / 5</td><td>≥ 1</td>
+                            <td><span class="${hasAlc ? 'badge-alert' : 'badge-ok'}">${hasAlc ? 'INDICADOR PRESENTE' : 'Sin indicador'}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            let textoSRQ = "";
+            if (!hasDepAns && !hasPsic && !hasConv && !hasAlc) {
+                textoSRQ = "El evaluado no presenta indicadores relevantes, sugiriendo un funcionamiento psicológico y conductual adecuado.";
+            } else if (hasDepAns && hasAlc && !hasPsic && !hasConv) {
+                textoSRQ = "El evaluado evidencia rasgos ansiosos y depresivos, manifestados en malestar emocional, tristeza y preocupación, lo que podría afectar su capacidad para manejar el estrés y su funcionamiento diario. Asimismo, se identifica un bajo nivel de cultura etílica, lo que incrementa el riesgo de consumo de alcohol y posibles repercusiones en su salud y entorno social.";
+            } else {
+                let partes = [];
+                if (hasDepAns) partes.push("El evaluado presenta malestar emocional, lo que podría generar tristeza, preocupación y dificultades para manejar el estrés, afectando su bienestar y funcionamiento diario.");
+                if (hasPsic) partes.push("El evaluado muestra alteraciones en la percepción de la realidad, lo que puede comprometer su juicio y sus relaciones interpersonales.");
+                if (hasConv) partes.push("El evaluado presenta antecedentes de episodios convulsivos, lo que podría poner en riesgo su seguridad y limitar su autonomía en actividades cotidianas.");
+                if (hasAlc) partes.push("El evaluado evidencia bajo nivel de cultura etílica, aumentando el riesgo de afectación en su salud, relaciones y desempeño diario.");
+                textoSRQ = partes.join(" ");
+            }
+            document.getElementById('textoSRQ').textContent = textoSRQ;
+
+            const nombre = document.getElementById('nombre').value.trim() || "No registrado";
+            const dni = document.getElementById('dni').value.trim() || "-";
+            const edad = document.getElementById('edad').value || "-";
+            const fecha = document.getElementById('fecha').value || "-";
+
+            document.getElementById('datosResumen').innerHTML = `
+                <b>Evaluado:</b> ${nombre} &nbsp;|&nbsp;
+                <b>DNI/Cód.:</b> ${dni} &nbsp;|&nbsp;
+                <b>Edad:</b> ${edad} &nbsp;|&nbsp;
+                <b>Fecha:</b> ${fecha}
+            `;
+
+            document.getElementById('resultadoBox').style.display = 'block';
+            document.getElementById('resultadoBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarInterpretacion() {
+            const srq = document.getElementById('textoSRQ').textContent;
+            navigator.clipboard.writeText(srq).then(() => {
+                alert("✓ Interpretación SRQ copiada al portapapeles.");
+            });
+        }
+
+        function limpiarSRQ() {
+            if (confirm("¿Deseas limpiar todas las respuestas y resultados del SRQ?")) {
+                document.getElementById('srqForm').reset();
+                document.getElementById('fecha').valueAsDate = new Date();
+                document.querySelectorAll('.option-btn').forEach(el => el.classList.remove('selected', 'selected-si'));
+                document.getElementById('resultadoBox').style.display = 'none';
+                document.getElementById('aviso').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
